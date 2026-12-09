@@ -1,0 +1,8 @@
+.env
+data/
+node_modules/
+vendor/
+dist/
+.phpunit.result.cache
+.phpunit.cache/
+*.log
