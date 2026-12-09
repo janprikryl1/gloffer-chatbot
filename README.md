@@ -120,6 +120,8 @@ The whole app (web UI, API and MCP) is behind one shared password, `APP_PASSWORD
 
 - **Use HTTPS on a public address.** The bundled nginx listens on plain HTTP; put a TLS reverse proxy (Caddy, Cloudflare Tunnel, a hosting load balancer) in front of port 8080 and forward `X-Forwarded-Proto`. Without TLS the password and the session cookie travel in clear text.
 - The browser gets a signed `HttpOnly`, `SameSite=Lax` cookie (also `Secure` behind HTTPS). Wrong passwords are throttled per client IP (10 attempts per 15 minutes). Behind an extra proxy all visitors share that proxy's IP, so the limit then applies to everyone together.
+- nginx sends security headers to every response (`frontend/security-headers.conf`): a Content Security Policy that allows scripts only from the app itself, `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy: no-referrer`.
+- Signing out deletes the cookie in that browser only. To end every session (for example after a leaked cookie), change `APP_PASSWORD`.
 - An empty `APP_PASSWORD` turns the login off. Never run it like that on a public address.
 - The daily message limit on the Settings page caps API spending.
 

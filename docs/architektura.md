@@ -159,7 +159,7 @@ Všechno ostatní je v SQLite a mění se na stránce Nastavení:
 
 - `backend/Dockerfile`: `php:8.0-apache` s `pdo_mysql` (ostatní rozšíření má obraz v sobě), DocumentRoot `public/`, rewrite na `index.php`. Vypnutý je `mod_deflate` a PHP `output_buffering` a `/api/chat` posílá `X-Accel-Buffering: no`, jinak by SSE dorazilo najednou. `APP_DATA_DIR=/data` míří na Docker volume.
 - `frontend/Dockerfile`: build ve `node:22-alpine`, výsledek v `nginx:alpine`. `nginx.conf` servíruje SPA a proxuje `/api/` a `/mcp` na `backend:80` s `proxy_buffering off`, `proxy_read_timeout 300s` a původní hlavičkou `Host` (kontrola Origin ji porovnává).
-- `compose.yaml`: ven jde jen port 8080. Backend má healthcheck na veřejné `/api/health`. nginx posílá backendu `X-Real-IP` (pro omezení pokusů o přihlášení) a `X-Forwarded-Proto` (převezme ho od TLS proxy před sebou, aby cookie dostala `Secure`).
+- `compose.yaml`: ven jde jen port 8080. Backend má healthcheck na veřejné `/api/health`. nginx přidává ke všem odpovědím bezpečnostní hlavičky ze `frontend/security-headers.conf` (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`). Posílá backendu `X-Real-IP` (pro omezení pokusů o přihlášení) a `X-Forwarded-Proto` (převezme ho od TLS proxy před sebou, aby cookie dostala `Secure`).
 
 ## Úprava systémového promptu
 

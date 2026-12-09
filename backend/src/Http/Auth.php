@@ -39,7 +39,7 @@ final class Auth
         }
         $authorization = $request->header('authorization') ?? '';
         if (stripos($authorization, 'Bearer ') === 0) {
-            return hash_equals($this->password, trim(substr($authorization, 7)));
+            return $this->passwordMatches(trim(substr($authorization, 7)));
         }
         return $this->validToken($request->cookie(self::COOKIE) ?? '');
     }
@@ -56,7 +56,7 @@ final class Auth
         if ((int) $stmt->fetchColumn() >= self::MAX_FAILURES) {
             return ['ok' => false, 'retry_after' => self::FAILURE_WINDOW_SECONDS];
         }
-        if (hash_equals($this->password, $password)) {
+        if ($this->passwordMatches($password)) {
             $this->pdo->prepare('DELETE FROM login_attempts WHERE ip = :ip')->execute(['ip' => $ip]);
             return ['ok' => true];
         }
@@ -74,6 +74,12 @@ final class Auth
     public function clearCookie(Request $request): string
     {
         return self::cookieHeader('', 1, $request->isHttps());
+    }
+
+    /** Comparing digests keeps the time independent of the password length as well. */
+    private function passwordMatches(string $candidate): bool
+    {
+        return hash_equals(hash('sha256', $this->password), hash('sha256', $candidate));
     }
 
     private function validToken(string $token): bool
