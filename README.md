@@ -88,13 +88,17 @@ npm run build
 
 ## MCP
 
-The MCP endpoint is `http://localhost:8080/mcp` (Streamable HTTP, JSON responses, no session). It offers the same tools as the chat. Clients send `APP_PASSWORD` as a Bearer token. For example, with Claude Code:
+The MCP endpoint is `http://localhost:8080/mcp` (Streamable HTTP, JSON responses, no session). It offers the same tools as the chat. Clients can connect in two ways:
 
-```bash
-claude mcp add --transport http gloffer http://localhost:8080/mcp --header "Authorization: Bearer <APP_PASSWORD>"
-```
+- **Bearer token**: send `APP_PASSWORD` in `Authorization: Bearer <APP_PASSWORD>`. For example, with Claude Code:
 
-The **Pro AI agenty** page (`/pro-agenty`) describes the setup for Claude Code, Claude Desktop, the Claude API MCP connector, Google Antigravity and the OpenAI API, and lets you try a call.
+  ```bash
+  claude mcp add --transport http gloffer http://localhost:8080/mcp --header "Authorization: Bearer <APP_PASSWORD>"
+  ```
+
+- **OAuth 2.0 (ChatGPT web and other OAuth MCP clients)**: when exposed over HTTPS (for example via a Cloudflare Tunnel), the server provides OAuth 2.0 discovery (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`), Dynamic Client Registration (`/oauth/register`), PKCE `S256` authorization (`/oauth/authorize`, gated by `APP_PASSWORD`), and token exchange/refresh (`/oauth/token`). In `chatgpt.com`, add a custom MCP plugin with the `https://<your-domain>/mcp` URL and `OAuth` authentication.
+
+The **Pro AI agenty** page (`/pro-agenty`) describes the setup for Claude Code, Claude Desktop, the Claude API MCP connector, Google Antigravity, ChatGPT (web) and the OpenAI API, and lets you try a call.
 
 ## Troubleshooting
 
