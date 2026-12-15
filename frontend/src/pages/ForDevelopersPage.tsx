@@ -363,15 +363,16 @@ const ForDevelopersPage: FC = () => (
           </p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              Orientačně: Opus 5.5 s úsilím low a dvěma koly nástrojů stál při
-              testu kolem 0,05 USD za dotaz.
+              Výchozí model je Haiku 5.5, nejlevnější z ceníku. Pro srovnání:
+              Opus 5.5 s úsilím low a dvěma koly nástrojů stál při testu kolem
+              0,05 USD za dotaz, jeho tokeny jsou přitom 40× dražší.
             </li>
             <li>
               Skutečné hodnoty z vašeho provozu ukazuje Historie → Spotřeba.
             </li>
             <li>
-              Největší páky: levnější model (Sonnet 5.5, Haiku 5.5), nižší
-              úsilí, kratší výsledky nástrojů, méně historie.
+              Největší páky: levnější model, nižší úsilí, kratší výsledky
+              nástrojů, méně historie.
             </li>
             <li>Denní limit zpráv v Nastavení chrání před nečekaným účtem.</li>
           </ul>

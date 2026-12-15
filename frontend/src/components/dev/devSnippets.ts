@@ -1,5 +1,5 @@
 export const REQUEST_EXAMPLE = `{
-  "model": "claude-opus-5-5",
+  "model": "claude-haiku-5-5",
   "max_tokens": 16000,
   "stream": true,
   "thinking": { "type": "adaptive", "display": "summarized" },
@@ -179,7 +179,7 @@ event: delta
 data: {"text":"Našel jsem tyto powerbanky:"}
 
 event: done
-data: {"conversation_id":"3f2a…","model":"claude-opus-5-5","stop_reason":"end_turn","usage":{…},"cost":0.048,"latency_ms":9120,"tool_rounds":2,"requests":3,"fallback":null}`
+data: {"conversation_id":"3f2a…","model":"claude-haiku-5-5","stop_reason":"end_turn","usage":{…},"cost":0.0014,"latency_ms":9120,"tool_rounds":2,"requests":3,"fallback":null}`
 
 export const NGINX = `location /api/chat {
     proxy_pass http://backend:80;

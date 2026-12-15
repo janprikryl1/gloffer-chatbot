@@ -38,12 +38,10 @@ final class ChatServiceTest extends TestCase
         $this->respond($claude);
         $body = $claude->requests[0]['body'];
 
-        self::assertSame('claude-opus-5-5', $body['model']);
+        self::assertSame('claude-haiku-5-5', $body['model']);
         self::assertSame(['type' => 'adaptive', 'display' => 'summarized'], $body['thinking']);
         self::assertSame(['effort' => 'low'], $body['output_config']);
         self::assertSame(16000, $body['max_tokens']);
-        self::assertSame('default', $body['fallbacks']);
-        self::assertSame([ChatService::FALLBACK_BETA], $claude->requests[0]['betas']);
         foreach (['temperature', 'top_p', 'top_k', 'tool_choice'] as $forbidden) {
             self::assertArrayNotHasKey($forbidden, $body);
         }
@@ -55,6 +53,17 @@ final class ChatServiceTest extends TestCase
             self::assertTrue($tool['eager_input_streaming']);
             self::assertFalse($tool['input_schema']['additionalProperties']);
         }
+    }
+
+    public function testOpusGetsServerSideFallback(): void
+    {
+        $settings = new Settings();
+        $settings->model = 'claude-opus-5-5';
+        $claude = new FakeClaudeClient([FakeClaudeClient::response([['text' => 'OK']], 'end_turn')]);
+        $this->respond($claude, $settings);
+
+        self::assertSame('default', $claude->requests[0]['body']['fallbacks']);
+        self::assertSame([ChatService::FALLBACK_BETA], $claude->requests[0]['betas']);
     }
 
     public function testHaikuGetsNoServerSideFallback(): void
@@ -71,6 +80,7 @@ final class ChatServiceTest extends TestCase
     public function testFallbackCanBeDisabled(): void
     {
         $settings = new Settings();
+        $settings->model = 'claude-opus-5-5';
         $settings->fallbackEnabled = false;
         $claude = new FakeClaudeClient([FakeClaudeClient::response([['text' => 'OK']], 'end_turn')]);
         $this->respond($claude, $settings);

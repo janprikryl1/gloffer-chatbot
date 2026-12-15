@@ -9,7 +9,7 @@ final class Settings
     public const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
     public const FALLBACK_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5'];
 
-    public string $model = 'claude-opus-5-5';
+    public string $model = 'claude-haiku-5-5';
     public string $effort = 'low';
     public int $maxTokens = 16000;
     public int $maxToolRounds = 5;

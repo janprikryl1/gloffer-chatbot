@@ -34,7 +34,7 @@ browser ────POST /api/chat──▶ nginx ──▶ Apache + PHP 8.0 (ba
 - **`refusal`**: the customer gets a polite message, `stop_details` is stored, tools do not run.
 - **`max_tokens`**: tools do not run (the last input may be cut off). If there is no text, the customer is advised to narrow the question.
 - **Invalid JSON in a tool input**: the tool does not run; the model gets an error `tool_result` so that it repeats the call.
-- **Server-side fallback**: for `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-fable-5-1` and `claude-opus-5`, `fallbacks: "default"` is sent with the beta header `server-side-fallback-2026-07-01` (can be turned off in the settings). When another model takes over mid-output, the `thinking`, `redacted_thinking` and `tool_use` blocks before the last `fallback` block are dropped, the `fallback` block stays and only the tools after it run.
+- **Server-side fallback**: for `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-fable-5-1` and `claude-opus-5`, `fallbacks: "default"` is sent with the beta header `server-side-fallback-2026-07-01` (can be turned off in the settings). The default `claude-haiku-5-5` has no server-side fallback. When another model takes over mid-output, the `thinking`, `redacted_thinking` and `tool_use` blocks before the last `fallback` block are dropped, the `fallback` block stays and only the tools after it run.
 - **API error** (missing key, 401, 429, timeout, 5xx): the customer gets an understandable message (`ClaudeApiException::userMessage()`), the detail goes to the error table. A request is retried only if it has not produced any event yet.
 
 ## Structure
@@ -145,7 +145,7 @@ Everything else is in SQLite and is changed on the Settings page:
 
 | Setting | Default | Range |
 | --- | --- | --- |
-| Model | `claude-opus-5-5` | any id (verified by the test button) |
+| Model | `claude-haiku-5-5` | any id (verified by the test button) |
 | Effort (`effort`) | `low` | low, medium, high, xhigh, max |
 | Max. output tokens | 16,000 | 1,024–64,000 |
 | Max. tool rounds | 5 | 1–10 |
@@ -183,7 +183,8 @@ Frontend: `npm run typecheck`, `npm run lint`, `npm run build`.
 
 - One question usually takes 2–4 API requests. In testing, a question with Opus 5.5 (effort low) and 2–4 tool calls cost 0.03–0.05 USD, with cache reads making up most of the input.
 - History → Usage shows the actual values (prices from the table in `ModelCatalog`, cache writes estimated at 1.25× the input price).
-- Cheaper operation: `claude-sonnet-5-5` or `claude-haiku-5-5`, less history, a lower round limit.
+- The default is `claude-haiku-5-5`, the cheapest model in the price table: 0.10 / 0.50 USD per million input / output tokens, compared with 4 / 20 USD for Opus 5.5. For prompts over 100 thousand tokens Haiku costs five times as much; the cost estimate does not account for that.
+- If the answers are not good enough, raise the effort or choose `claude-sonnet-5-5` in the settings. To save more, use less history and a lower round limit.
 - Conversations are stored permanently; they can be deleted in History.
 
 ## Decisions and known limitations
