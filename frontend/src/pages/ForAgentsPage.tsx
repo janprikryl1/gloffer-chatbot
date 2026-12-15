@@ -28,6 +28,11 @@ import {
 import { Textarea } from "@/components/ui/textarea.tsx"
 import { AntigravitySteps } from "@/components/agents/AntigravitySteps.tsx"
 import { ClaudeDesktopSteps } from "@/components/agents/ClaudeDesktopSteps.tsx"
+import {
+  ChatGptWebSteps,
+  ClaudeWebSteps,
+  GeminiWebSteps,
+} from "@/components/agents/WebClientSteps.tsx"
 import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
 import { CopyButton } from "@/components/CopyButton.tsx"
 import { Notice } from "@/components/Notice.tsx"
@@ -139,9 +144,12 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
       <TabsList className="flex-wrap justify-start *:h-7 *:flex-none group-data-horizontal/tabs:h-auto">
         <TabsTrigger value="code">Claude Code</TabsTrigger>
         <TabsTrigger value="desktop">Claude Desktop</TabsTrigger>
+        <TabsTrigger value="claude-web">Claude (web)</TabsTrigger>
         <TabsTrigger value="api">Claude API (MCP konektor)</TabsTrigger>
         <TabsTrigger value="antigravity">Google Antigravity</TabsTrigger>
-        <TabsTrigger value="chatgpt">ChatGPT (OpenAI)</TabsTrigger>
+        <TabsTrigger value="gemini-web">Gemini (web)</TabsTrigger>
+        <TabsTrigger value="chatgpt-web">ChatGPT (web)</TabsTrigger>
+        <TabsTrigger value="chatgpt">OpenAI API</TabsTrigger>
         <TabsTrigger value="curl">curl</TabsTrigger>
       </TabsList>
       <TabsContent value="code" className="mt-3 space-y-2">
@@ -152,6 +160,9 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
       </TabsContent>
       <TabsContent value="desktop" className="mt-3">
         <ClaudeDesktopSteps config={s.claudeDesktop} />
+      </TabsContent>
+      <TabsContent value="claude-web" className="mt-3">
+        <ClaudeWebSteps endpoint={endpoint} />
       </TabsContent>
       <TabsContent value="api" className="mt-3 space-y-2">
         <p className="text-sm text-muted-foreground">
@@ -170,12 +181,13 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
       <TabsContent value="antigravity" className="mt-3">
         <AntigravitySteps config={s.antigravity} />
       </TabsContent>
+      <TabsContent value="gemini-web" className="mt-3">
+        <GeminiWebSteps endpoint={endpoint} />
+      </TabsContent>
+      <TabsContent value="chatgpt-web" className="mt-3">
+        <ChatGptWebSteps endpoint={endpoint} />
+      </TabsContent>
       <TabsContent value="chatgpt" className="mt-3 space-y-2">
-        <Notice>
-          Přímo v aplikaci ChatGPT tento server přidat nejde. Vlastní MCP
-          servery tam podporují jen OAuth nebo přístup bez přihlášení, heslo v
-          hlavičce ChatGPT poslat neumí. Ochranu heslem kvůli tomu nevypínejte.
-        </Notice>
         <p className="text-sm text-muted-foreground">
           Modely OpenAI se připojí přes Responses API. Server volá
           infrastruktura OpenAI, takže potřebuje veřejnou HTTPS adresu. Heslo
