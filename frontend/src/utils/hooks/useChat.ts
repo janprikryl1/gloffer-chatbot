@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { streamChat, type ChatEvent } from "@/lib/chatStream.ts"
 import type { ChatMessage, ToolActivity } from "@/lib/chatTypes.ts"
 
-const newId = () => crypto.randomUUID()
+let messageCount = 0
+const newId = () => `message-${++messageCount}`
 
 function applyEvent(message: ChatMessage, event: ChatEvent): ChatMessage {
   switch (event.event) {
