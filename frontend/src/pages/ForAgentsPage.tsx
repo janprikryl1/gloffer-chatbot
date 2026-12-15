@@ -26,6 +26,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs.tsx"
 import { Textarea } from "@/components/ui/textarea.tsx"
+import { ClaudeDesktopSteps } from "@/components/agents/ClaudeDesktopSteps.tsx"
 import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
 import { CopyButton } from "@/components/CopyButton.tsx"
 import { Notice } from "@/components/Notice.tsx"
@@ -149,19 +150,8 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
         </p>
         <CodeBlock code={s.claudeCode} lang="bash" />
       </TabsContent>
-      <TabsContent value="desktop" className="mt-3 space-y-2">
-        <p className="text-sm text-muted-foreground">
-          Do <code>claude_desktop_config.json</code> (Nastavení → Vývojář →
-          Upravit konfiguraci). Most <code>mcp-remote</code> převádí HTTP server
-          na stdio, které Desktop spouští jako proces, a posílá hlavičku s
-          heslem. Heslo je v <code>env</code>, protože Desktop na Windows špatně
-          předává argumenty s mezerou. Po uložení Claude Desktop restartujte.
-        </p>
-        <CodeBlock
-          code={s.claudeDesktop}
-          lang="json"
-          title="claude_desktop_config.json"
-        />
+      <TabsContent value="desktop" className="mt-3">
+        <ClaudeDesktopSteps config={s.claudeDesktop} />
       </TabsContent>
       <TabsContent value="api" className="mt-3 space-y-2">
         <p className="text-sm text-muted-foreground">

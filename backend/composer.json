@@ -1,6 +1,6 @@
 {
     "name": "comparyo/ai-chat",
-    "description": "AI chatbot and MCP server over the Comparyo product catalog (tests only; production runs without composer)",
+    "description": "AI chatbot and MCP server over the Heureka product catalog",
     "type": "project",
     "license": "proprietary",
     "require": {
