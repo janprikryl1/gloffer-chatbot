@@ -181,21 +181,6 @@ data: {"text":"Našel jsem tyto powerbanky:"}
 event: done
 data: {"conversation_id":"3f2a…","model":"claude-haiku-5-5","stop_reason":"end_turn","usage":{…},"cost":0.0014,"latency_ms":9120,"tool_rounds":2,"requests":3,"fallback":null}`
 
-export const NGINX = `location /api/chat {
-    proxy_pass http://backend:80;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_buffering off;
-    proxy_cache off;
-    gzip off;
-    proxy_read_timeout 300s;
-}
-
-location /mcp {
-    proxy_pass http://backend:80;
-    proxy_set_header Host $host;
-}`
-
 export const BAD_GOOD = [
   {
     title: "Popis nástroje",

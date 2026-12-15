@@ -77,11 +77,6 @@ final class Config
         return $this->get('DB_HOST') !== '' && $this->get('DB_NAME') !== '' && $this->get('DB_USER') !== '';
     }
 
-    public function backendDir(): string
-    {
-        return $this->backendDir;
-    }
-
     public function promptDir(): string
     {
         return $this->backendDir . '/prompts';

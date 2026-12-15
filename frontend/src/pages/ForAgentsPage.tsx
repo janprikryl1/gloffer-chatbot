@@ -1,6 +1,7 @@
 import { useState, type FC } from "react"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { Loader2, Play } from "lucide-react"
+import { Link } from "react-router"
 import { Badge } from "@/components/ui/badge.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import {
@@ -29,20 +30,12 @@ import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
 import { CopyButton } from "@/components/CopyButton.tsx"
 import { Notice } from "@/components/Notice.tsx"
 import { PageHeader } from "@/components/PageHeader.tsx"
-import { SchemaTable } from "@/components/SchemaTable.tsx"
 import { mcpEndpoint } from "@/config.ts"
 import { mcpRequest, type McpResponse } from "@/lib/api.ts"
 import { TOOL_EXAMPLES, firstExample } from "@/lib/toolExamples.ts"
-import type { JsonSchema } from "@/lib/types.ts"
 import { useStatus } from "@/utils/hooks/useStatus.ts"
 
-type McpTool = {
-  name: string
-  title?: string
-  description: string
-  inputSchema: JsonSchema
-  annotations?: Record<string, unknown>
-}
+type McpTool = { name: string }
 
 const resultOf = <T,>(response: McpResponse): T | null => {
   const body = response.body as { result?: T } | null
@@ -90,6 +83,32 @@ claude mcp list`,
   -H "anthropic-beta: mcp-client-2025-11-20" \\
   -H "content-type: application/json" \\
   -d @request.json`,
+  antigravity: `{
+  "mcpServers": {
+    "gloffer": {
+      "serverUrl": "${endpoint}",
+      "headers": { "Authorization": "Bearer HESLO" }
+    }
+  }
+}`,
+  antigravityCli: `agy mcp add --type http -H "Authorization: Bearer HESLO" gloffer ${endpoint}`,
+  openAi: `curl https://api.openai.com/v1/responses \\
+  -H "Authorization: Bearer $OPENAI_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "gpt-6.3-astra",
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "gloffer",
+        "server_description": "Produktový katalog: hledání, detail a porovnání produktů.",
+        "server_url": "${endpoint}",
+        "authorization": "HESLO",
+        "require_approval": "never"
+      }
+    ],
+    "input": "Najdi powerbanku 20000 mAh s rychlým nabíjením."
+  }'`,
   initialize: `curl -s ${endpoint} \\
   -H "Authorization: Bearer HESLO" \\
   -H "Content-Type: application/json" \\
@@ -103,21 +122,30 @@ curl -s ${endpoint} \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'`,
 })
 
+const HttpsNotice: FC<{ endpoint: string }> = ({ endpoint }) =>
+  endpoint.startsWith("https://") ? null : (
+    <Notice tone="info">
+      Stránka teď neběží na HTTPS, takže adresa <code>{endpoint}</code> v ukázce
+      nebude fungovat. Otevřete aplikaci na veřejné HTTPS adrese a ukázka se
+      doplní sama.
+    </Notice>
+  )
+
 const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
   const s = connectSnippets(endpoint)
   return (
     <Tabs defaultValue="code">
-      <TabsList className="flex-wrap">
+      <TabsList className="flex-wrap justify-start *:h-7 *:flex-none group-data-horizontal/tabs:h-auto">
         <TabsTrigger value="code">Claude Code</TabsTrigger>
         <TabsTrigger value="desktop">Claude Desktop</TabsTrigger>
         <TabsTrigger value="api">Claude API (MCP konektor)</TabsTrigger>
+        <TabsTrigger value="antigravity">Google Antigravity</TabsTrigger>
+        <TabsTrigger value="chatgpt">ChatGPT (OpenAI)</TabsTrigger>
         <TabsTrigger value="curl">curl</TabsTrigger>
       </TabsList>
       <TabsContent value="code" className="mt-3 space-y-2">
         <p className="text-sm text-muted-foreground">
-          Claude Code se připojí přímo přes Streamable HTTP. Místo{" "}
-          <code>HESLO</code> doplňte heslo aplikace (proměnná{" "}
-          <code>APP_PASSWORD</code> v <code>.env</code>).
+          Claude Code se připojí přímo přes Streamable HTTP.
         </p>
         <CodeBlock code={s.claudeCode} lang="bash" />
       </TabsContent>
@@ -145,15 +173,40 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
           <code>mcp_servers</code> (kde server je) a <code>mcp_toolset</code> v{" "}
           <code>tools</code> (že jeho nástroje smí model použít).
         </p>
-        {!endpoint.startsWith("https://") && (
-          <Notice tone="info">
-            Stránka teď neběží na HTTPS, takže se konektor na adresu{" "}
-            <code>{endpoint}</code> nepřipojí. Otevřete aplikaci na veřejné
-            HTTPS adrese a ukázka se doplní sama.
-          </Notice>
-        )}
+        <HttpsNotice endpoint={endpoint} />
         <CodeBlock code={s.apiJson} lang="json" title="request.json" />
         <CodeBlock code={s.curl} lang="bash" />
+      </TabsContent>
+      <TabsContent value="antigravity" className="mt-3 space-y-2">
+        <p className="text-sm text-muted-foreground">
+          V panelu agenta otevřete nabídku „…“ → MCP Servers → Manage MCP
+          Servers → View raw config a přidejte server. Konfigurace je v souboru{" "}
+          <code>~/.gemini/config/mcp_config.json</code>, pro jeden projekt v{" "}
+          <code>.agents/mcp_config.json</code>. Soubor s heslem neukládejte do
+          gitu.
+        </p>
+        <CodeBlock code={s.antigravity} lang="json" title="mcp_config.json" />
+        <p className="text-sm text-muted-foreground">
+          Nebo příkazem v Antigravity CLI:
+        </p>
+        <CodeBlock code={s.antigravityCli} lang="bash" />
+      </TabsContent>
+      <TabsContent value="chatgpt" className="mt-3 space-y-2">
+        <Notice>
+          Přímo v aplikaci ChatGPT tento server přidat nejde. Vlastní MCP
+          servery tam podporují jen OAuth nebo přístup bez přihlášení, heslo v
+          hlavičce ChatGPT poslat neumí. Ochranu heslem kvůli tomu nevypínejte.
+        </Notice>
+        <p className="text-sm text-muted-foreground">
+          Modely OpenAI se připojí přes Responses API. Server volá
+          infrastruktura OpenAI, takže potřebuje veřejnou HTTPS adresu. Heslo
+          aplikace se posílá v <code>authorization</code> bez slova Bearer a je
+          potřeba ho poslat s každým požadavkem.{" "}
+          <code>require_approval: "never"</code> vypne potvrzování jednotlivých
+          volání; nástroje katalog jen čtou.
+        </p>
+        <HttpsNotice endpoint={endpoint} />
+        <CodeBlock code={s.openAi} lang="bash" />
       </TabsContent>
       <TabsContent value="curl" className="mt-3 space-y-2">
         <p className="text-sm text-muted-foreground">
@@ -271,29 +324,6 @@ const TryIt: FC<{ tools: McpTool[] }> = ({ tools }) => {
   )
 }
 
-const FLOW = [
-  [
-    "list_categories",
-    "Najdi kategorii slovem ze zákazníkova dotazu (query), nebo projdi strom (parent).",
-  ],
-  [
-    "get_category_filters",
-    "Zjisti, jaké parametry a hodnoty kategorie má. Hodnoty filtrů musí přesně odpovídat.",
-  ],
-  [
-    "search_products",
-    "Hledej v jedné kategorii: krátká klíčová slova + až 5 filtrů, nejvýš 20 výsledků.",
-  ],
-  [
-    "get_product",
-    "Detail vybraného produktu: popis, všechny parametry, obrázky, odkaz na Heureku.",
-  ],
-  [
-    "compare_products",
-    "Srovnání 2–5 produktů; řádky s rozdílem mají differs: true.",
-  ],
-] as const
-
 const ForAgentsPage: FC = () => {
   const endpoint = mcpEndpoint()
   const { data: status } = useStatus()
@@ -312,7 +342,7 @@ const ForAgentsPage: FC = () => {
     <div className="mx-auto max-w-5xl space-y-6">
       <PageHeader
         title="Pro AI agenty (MCP)"
-        description="Katalog je dostupný i jako MCP server. Agent (Claude Code, Claude Desktop, vlastní aplikace přes Claude API) dostane stejné nástroje jako chat a sám si s nimi poradí."
+        description="Katalog je dostupný i jako MCP server. Agent (Claude Code, Claude Desktop, Google Antigravity, vlastní aplikace přes Claude API nebo OpenAI API) dostane stejné nástroje jako chat a sám si s nimi poradí."
       />
 
       <Card>
@@ -358,62 +388,6 @@ const ForAgentsPage: FC = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Doporučený postup</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ol className="space-y-2 text-sm">
-            {FLOW.map(([name, text], index) => (
-              <li key={name} className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
-                  {index + 1}
-                </span>
-                <span>
-                  <code className="font-mono font-medium">{name}</code> – {text}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            Nástroje (živě z tools/list)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {tools.isLoading && <Skeleton className="h-64" />}
-          {tools.isError && <Notice tone="error">{tools.error.message}</Notice>}
-          {tools.data?.map((tool) => (
-            <section
-              key={tool.name}
-              className="space-y-2 border-b pb-6 last:border-0 last:pb-0"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-mono text-sm font-semibold">{tool.name}</h3>
-                {tool.annotations?.readOnlyHint === true && (
-                  <Badge variant="secondary">jen čtení</Badge>
-                )}
-              </div>
-              <p className="text-sm whitespace-pre-line text-muted-foreground">
-                {tool.description}
-              </p>
-              <SchemaTable schema={tool.inputSchema} />
-              {(TOOL_EXAMPLES[tool.name] ?? []).slice(0, 1).map((example) => (
-                <JsonBlock
-                  key={example.title}
-                  title={`Příklad: ${example.title}`}
-                  value={{ name: tool.name, arguments: example.input }}
-                />
-              ))}
-            </section>
-          ))}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle className="text-base">Limity a vlastnosti dat</CardTitle>
         </CardHeader>
         <CardContent>
@@ -453,11 +427,18 @@ const ForAgentsPage: FC = () => {
         <CardHeader>
           <CardTitle className="text-base">Vyzkoušet</CardTitle>
           <CardDescription>
-            Pošle skutečný požadavek tools/call na tento server.
+            Pošle skutečný požadavek tools/call na tento server. Popisy a
+            parametry nástrojů jsou na stránce{" "}
+            <Link to="/nastroje" className="underline underline-offset-2">
+              Nástroje
+            </Link>
+            .
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {tools.data && tools.data.length > 0 ? (
+          {tools.isError ? (
+            <Notice tone="error">{tools.error.message}</Notice>
+          ) : tools.data && tools.data.length > 0 ? (
             <TryIt tools={tools.data} />
           ) : (
             <Skeleton className="h-40" />

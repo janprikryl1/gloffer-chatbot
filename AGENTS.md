@@ -29,7 +29,6 @@ Settings, conversations, usage, cache and logs live in `/data/app.sqlite` (a Doc
 
 - `.env` in the repository root contains only `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `ANTHROPIC_API_KEY` and `APP_PASSWORD`. Any other setting belongs in SQLite (the Settings page).
 - Never return the API key, the app password or the DB password in an API response, and never write them to a log, an error message or a test.
-- `/api/source` publishes only files from the fixed list in `SourceBrowser`. The client picks a name from the list, never a path.
 
 ## 6. Password login
 

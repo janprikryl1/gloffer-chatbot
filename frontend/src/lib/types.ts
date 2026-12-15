@@ -197,20 +197,6 @@ export type McpCall = {
   protocol_version: string | null
 }
 
-export type PromptResponse = {
-  system_prompt: string
-  request: Record<string, unknown>
-  betas: string[]
-  anthropic_version: string
-}
-
-export type SourceFile = {
-  file: string
-  language: "php" | "markdown"
-  lines: number
-  content: string
-}
-
 export type ProductCard = {
   id: number
   name: string

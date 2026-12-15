@@ -5,10 +5,8 @@ import type {
   McpCall,
   ModelTest,
   ModelsResponse,
-  PromptResponse,
   Settings,
   SettingsResponse,
-  SourceFile,
   Status,
   ToolInfo,
   ToolRun,
@@ -89,7 +87,6 @@ export const api = {
       json("POST", { ...settings, save })
     ),
   models: () => request<ModelsResponse>("/api/models"),
-  prompt: () => request<PromptResponse>("/api/prompt"),
   tools: () => request<{ tools: ToolInfo[] }>("/api/tools"),
   runTool: (name: string, input: unknown) =>
     request<ToolRun>(
@@ -115,9 +112,6 @@ export const api = {
   usage: (days: number) => request<UsageResponse>(`/api/usage?days=${days}`),
   mcpLog: (limit: number) =>
     request<{ calls: McpCall[] }>(`/api/mcp-log?limit=${limit}`),
-  sourceFiles: () => request<{ files: string[] }>("/api/source"),
-  source: (file: string) =>
-    request<SourceFile>(`/api/source?file=${encodeURIComponent(file)}`),
 }
 
 export type McpResponse = {

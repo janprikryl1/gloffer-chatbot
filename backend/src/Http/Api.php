@@ -96,7 +96,6 @@ final class Api
         $r->add('PUT', '/api/settings', fn (Request $q): Response => $this->putSettings($q));
         $r->add('POST', '/api/settings/test', fn (Request $q): Response => $this->testSettings($q));
         $r->add('GET', '/api/models', fn (): Response => $this->models());
-        $r->add('GET', '/api/prompt', fn (): Response => $this->prompt());
         $r->add('GET', '/api/tools', fn (): Response => $this->tools());
         $r->add('POST', '/api/tools/{name}/run', fn (Request $q, array $p): Response => $this->runTool($q, $p['name']));
         $r->add('POST', '/api/chat', fn (Request $q): Response => $this->chat($q));
@@ -107,7 +106,6 @@ final class Api
             ? Response::json(['deleted' => 1]) : Response::error(404, 'Konverzace neexistuje.'));
         $r->add('GET', '/api/usage', fn (Request $q): Response => Response::json($this->s->conversations->usage(self::intQuery($q, 'days', 30, 1, 365))));
         $r->add('GET', '/api/mcp-log', fn (Request $q): Response => Response::json(['calls' => $this->s->mcpLog->recent(self::intQuery($q, 'limit', 100, 1, 500))]));
-        $r->add('GET', '/api/source', fn (Request $q): Response => $this->source($q));
         $r->add('POST', '/mcp', fn (Request $q): Response => $this->mcp($q));
         $r->add('GET', '/mcp', fn (): Response => new Response(405, null, ['Allow' => 'POST']));
         $r->add('DELETE', '/mcp', fn (): Response => new Response(405, null, ['Allow' => 'POST']));
@@ -237,17 +235,6 @@ final class Api
         return Response::json(['current' => $current, 'models' => $models, 'prices' => ModelCatalog::prices(), 'error' => $error]);
     }
 
-    private function prompt(): Response
-    {
-        $request = $this->s->chat->baseRequest($this->s->settings->load());
-        return Response::json([
-            'system_prompt' => $request['body']['system'][0]['text'] ?? '',
-            'request' => $request['body'] + ['messages' => ['…historie konverzace a nová zpráva…']],
-            'betas' => $request['betas'],
-            'anthropic_version' => \Comparyo\AiChat\Claude\CurlClaudeClient::API_VERSION,
-        ]);
-    }
-
     private function tools(): Response
     {
         $tools = [];
@@ -356,16 +343,6 @@ final class Api
     {
         $detail = preg_match('/^[a-f0-9]{32}$/', $id) ? $this->s->conversations->detail($id) : null;
         return $detail === null ? Response::error(404, 'Konverzace neexistuje.') : Response::json($detail);
-    }
-
-    private function source(Request $request): Response
-    {
-        $file = $request->query['file'] ?? null;
-        if ($file === null) {
-            return Response::json(['files' => $this->s->sources->files()]);
-        }
-        $source = $this->s->sources->read($file);
-        return $source === null ? Response::error(404, 'Soubor není v seznamu zveřejněných souborů.') : Response::json($source);
     }
 
     private function mcp(Request $request): Response

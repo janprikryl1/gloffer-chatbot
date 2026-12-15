@@ -13,13 +13,11 @@ final class TestServices
 {
     public static function create(?FakeClaudeClient $claude = null, ?FakeCatalogRepository $catalog = null, string $password = ''): Services
     {
-        $backend = dirname(__DIR__);
         return Services::build(
             Database::open(':memory:'),
             $catalog ?? new FakeCatalogRepository(),
             $claude ?? new FakeClaudeClient([]),
-            $backend . '/prompts/system_prompt.md',
-            $backend,
+            dirname(__DIR__) . '/prompts/system_prompt.md',
             $password
         );
     }

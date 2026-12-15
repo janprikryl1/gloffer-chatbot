@@ -69,22 +69,6 @@ final class ApiTest extends TestCase
         self::assertSame('claude-haiku-5-5', $api->handle(new Request('GET', '/api/settings'))->data['settings']['model']);
     }
 
-    public function testSourceWhitelist(): void
-    {
-        $api = $this->api();
-        $files = $api->handle(new Request('GET', '/api/source'))->data['files'];
-        self::assertContains('src/Tools/SearchProducts.php', $files);
-        self::assertContains('prompts/system_prompt.md', $files);
-
-        $ok = $api->handle(new Request('GET', '/api/source', ['file' => 'src/Catalog/PdoCatalogRepository.php']));
-        self::assertSame(200, $ok->status);
-        self::assertStringContainsString('SELECT', $ok->data['content']);
-
-        foreach (['../.env', '.env', '/etc/passwd', dirname(__DIR__) . '/bootstrap.php', 'src/Tools/../../bootstrap.php', 'src/Config.php', 'src/Tools/../Config.php'] as $file) {
-            self::assertSame(404, $api->handle(new Request('GET', '/api/source', ['file' => $file]))->status, $file);
-        }
-    }
-
     public function testChatStreamsAndStoresConversation(): void
     {
         $sink = new RecordingSink();

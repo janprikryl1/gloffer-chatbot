@@ -3,7 +3,7 @@
 The application has three parts:
 
 1. **Customer chatbot**: searches for products in the catalog, compares them and helps the customer choose.
-2. **MCP server**: the same tools for other AI agents (Claude Code, Claude Desktop, custom applications using the Claude API).
+2. **MCP server**: the same tools for other AI agents (Claude Code, Claude Desktop, Google Antigravity, custom applications using the Claude API or the OpenAI API).
 3. **Demo and debug site**: the chat with a "what happened" panel, tools, history, settings and documentation for agents and developers.
 
 The architecture is based on the AI assistant of the Serious Broker project (`ai_chat/`, `docs/ai-chat.md`). The curl-based Claude client, the tool loop, input validation and SSE streaming are taken from it. Everything related to cryptocurrencies, accounts, articles, web indexing and market sentiment is left out.
@@ -54,7 +54,7 @@ backend/
 │   ├── Tools/              # five tools, ToolRegistry, InputValidator
 │   ├── Mcp/McpServer.php   # JSON-RPC over the same ToolRegistry
 │   ├── Store/              # SQLite: settings, conversations, cache, MCP log, errors
-│   ├── Debug/              # model prices, model test, source file whitelist
+│   ├── Debug/              # model prices, model test
 │   └── Http/               # Request, Response, Router, Api (all routes)
 └── tests/                  # PHPUnit with a fake Claude client and catalog
 frontend/
@@ -106,6 +106,8 @@ It supports two generations of the protocol:
 
 Both generations call the same `ToolRegistry` as the chat. `tools/list` returns schemas annotated with `readOnlyHint`, `tools/call` returns text and `structuredContent`; tool errors are returned as `isError: true`. The `Origin` header is checked (foreign origin = `403`) because of DNS rebinding. Every call is written to `mcp_log` (History → MCP log). The daily chat limit does not apply to MCP.
 
+The ChatGPT app cannot connect: its custom MCP servers support only OAuth or no authentication, not a password in a header. OpenAI models can use the server through the Responses API.
+
 ## Backend HTTP API
 
 | Method and path | Purpose |
@@ -116,13 +118,11 @@ Both generations call the same `ToolRegistry` as the chat. `tools/list` returns 
 | `GET`, `PUT /api/settings` | Settings with ranges and default values |
 | `POST /api/settings/test` | Short model test with unsaved settings (`save: true` saves only on success) |
 | `GET /api/models` | Models from the Models API and prices |
-| `GET /api/prompt` | System prompt and the complete API request |
 | `GET /api/tools`, `POST /api/tools/{name}/run` | Tool list and manual tool run |
 | `POST /api/chat` | Chat (SSE) |
 | `GET`, `DELETE /api/conversations[/{id}]` | Conversation history |
 | `GET /api/usage?days=` | Usage by day |
 | `GET /api/mcp-log?limit=` | Log of MCP calls |
-| `GET /api/source[?file=]` | Source files from a fixed list (tools, ChatService, client, repository, prompt) |
 | `POST /mcp` | MCP server |
 
 Everything except the four public routes requires a login (see Login). Requests with a foreign `Origin` header get `403`. CORS is allowed only for the Vite dev server at `localhost:5173`.
@@ -163,19 +163,19 @@ Everything else is in SQLite and is changed on the Settings page:
 
 ## Changing the system prompt
 
-The prompt is in `backend/prompts/system_prompt.md` and applies from the very next question (the first question after a change pays for the cache write). The For developers page shows the current wording and the complete request. The prompt assumes that the application renders product cards and the comparison table from the tool results; a website that does not render them has to adjust the prompt.
+The prompt is in `backend/prompts/system_prompt.md` and applies from the very next question (the first question after a change pays for the cache write). The prompt assumes that the application renders product cards and the comparison table from the tool results; a website that does not render them has to adjust the prompt.
 
 ## Adding a new tool
 
 1. A class in `backend/src/Tools/` extending `AbstractTool`: `name()`, `description()`, `inputSchema()`, `statusLabel()`, `execute()`.
 2. Write the description and the schema for the model: when to use the tool, where to get the inputs, what it does not return.
 3. Put the SQL in `PdoCatalogRepository` as a constant, always restricted to a category or an id, and check it with `EXPLAIN`.
-4. Register it at the end of `Services::tools()`; the order is part of the cached prompt prefix. The chat, MCP, the Tools page and the source code on the For developers page pick it up automatically.
+4. Register it at the end of `Services::tools()`; the order is part of the cached prompt prefix. The chat, MCP and the Tools page pick it up automatically.
 5. A test in `backend/tests/`.
 
 ## Tests
 
-`vendor/bin/phpunit` in `backend/` runs without a network or a database (`FakeClaudeClient`, `FakeCatalogRepository`). The tests cover the tool loop (passing results, `is_error`, round limit, `max_tokens`, `refusal`, invalid JSON, withdrawing interim text, fallback), `InputValidator`, MCP (both generations, headers, errors), the router and the API including `/api/source` (a path outside the whitelist, `../.env` and an absolute path return 404), and a safeguard that all SQL queries start with `SELECT`.
+`vendor/bin/phpunit` in `backend/` runs without a network or a database (`FakeClaudeClient`, `FakeCatalogRepository`). The tests cover the tool loop (passing results, `is_error`, round limit, `max_tokens`, `refusal`, invalid JSON, withdrawing interim text, fallback), `InputValidator`, MCP (both generations, headers, errors), the router and the API, and a safeguard that all SQL queries start with `SELECT`.
 
 Frontend: `npm run typecheck`, `npm run lint`, `npm run build`.
 

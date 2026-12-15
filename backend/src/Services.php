@@ -14,7 +14,6 @@ use Comparyo\AiChat\Claude\ClaudeClient;
 use Comparyo\AiChat\Claude\CurlClaudeClient;
 use Comparyo\AiChat\Debug\ModelCatalog;
 use Comparyo\AiChat\Debug\ModelTester;
-use Comparyo\AiChat\Debug\SourceBrowser;
 use Comparyo\AiChat\Mcp\McpServer;
 use Comparyo\AiChat\Store\CacheStore;
 use Comparyo\AiChat\Store\ConversationStore;
@@ -42,7 +41,6 @@ final class Services
     public ClaudeClient $claude;
     public ModelTester $modelTester;
     public ?ModelCatalog $models;
-    public SourceBrowser $sources;
     public McpServer $mcp;
     public Http\Auth $auth;
     public bool $apiKeyConfigured;
@@ -60,7 +58,6 @@ final class Services
             new PdoCatalogRepository($connection),
             $client,
             $config->promptDir() . '/system_prompt.md',
-            $config->backendDir(),
             $config->appPassword()
         );
         $services->models = new ModelCatalog($client);
@@ -75,7 +72,7 @@ final class Services
         return $services;
     }
 
-    public static function build(PDO $sqlite, CatalogRepository $repository, ClaudeClient $claude, string $promptFile, string $backendDir, string $appPassword = ''): self
+    public static function build(PDO $sqlite, CatalogRepository $repository, ClaudeClient $claude, string $promptFile, string $appPassword = ''): self
     {
         $services = new self();
         $services->auth = new Http\Auth($appPassword, $sqlite);
@@ -92,7 +89,6 @@ final class Services
         $services->chat = new ChatService($claude, $services->tools, new PromptBuilder($promptFile));
         $services->modelTester = new ModelTester($claude, $services->chat);
         $services->models = null;
-        $services->sources = new SourceBrowser($backendDir);
         $services->mcp = new McpServer($services->tools, $services->mcpLog);
         $services->apiKeyConfigured = true;
         $services->pingCatalog = null;

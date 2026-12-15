@@ -1,21 +1,11 @@
-import { useState, type FC, type ReactNode } from "react"
-import { useQuery } from "@tanstack/react-query"
+import type { FC, ReactNode } from "react"
 import { Card, CardContent } from "@/components/ui/card.tsx"
-import { Skeleton } from "@/components/ui/skeleton.tsx"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs.tsx"
 import { FlowDiagram } from "@/components/dev/FlowDiagram.tsx"
-import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
-import { Notice } from "@/components/Notice.tsx"
+import { CodeBlock } from "@/components/CodeBlock.tsx"
 import { PageHeader } from "@/components/PageHeader.tsx"
 import {
   BAD_GOOD,
   NEW_TOOL_EXAMPLE,
-  NGINX,
   REGISTER_TOOL,
   REQUEST_EXAMPLE,
   SSE_WIRE,
@@ -24,16 +14,12 @@ import {
   TOOL_RESULT_EXAMPLE,
   TOOL_USE_EXAMPLE,
 } from "@/components/dev/devSnippets.ts"
-import { api } from "@/lib/api.ts"
 
 const SECTIONS = [
   ["jak-to-funguje", "Jak to funguje"],
-  ["zdrojovy-kod", "Zdrojový kód nástrojů"],
   ["novy-nastroj", "Jak přidat nástroj"],
   ["instrukce", "Jak psát instrukce pro model"],
-  ["prompt", "Systémový prompt"],
   ["integrace", "Integrace do webu"],
-  ["nasazeni", "CORS a nginx"],
   ["naklady", "Náklady"],
   ["bezpecnost", "Bezpečnost"],
   ["gdpr", "Osobní údaje (GDPR)"],
@@ -49,91 +35,6 @@ const Section: FC<{ id: string; title: string; children: ReactNode }> = ({
     <div className="space-y-3 text-sm leading-relaxed">{children}</div>
   </section>
 )
-
-const SourceViewer: FC = () => {
-  const files = useQuery({
-    queryKey: ["source-files"],
-    queryFn: api.sourceFiles,
-  })
-  const [file, setFile] = useState<string | null>(null)
-  const current =
-    file ??
-    files.data?.files.find((f) => f.endsWith("SearchProducts.php")) ??
-    files.data?.files[0] ??
-    null
-  const source = useQuery({
-    queryKey: ["source", current],
-    queryFn: () => api.source(current ?? ""),
-    enabled: current !== null,
-  })
-
-  if (files.isError) return <Notice tone="error">{files.error.message}</Notice>
-  if (!files.data || !current) return <Skeleton className="h-96" />
-
-  return (
-    <Tabs value={current} onValueChange={setFile}>
-      <TabsList className="h-auto flex-wrap justify-start">
-        {files.data.files.map((f) => (
-          <TabsTrigger key={f} value={f} className="font-mono text-xs">
-            {f.split("/").pop()}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <TabsContent value={current} className="mt-3">
-        {source.isLoading && <Skeleton className="h-96" />}
-        {source.isError && <Notice tone="error">{source.error.message}</Notice>}
-        {source.data && (
-          <CodeBlock
-            code={source.data.content}
-            lang={source.data.language}
-            title={`backend/${source.data.file} · ${source.data.lines} řádků`}
-            maxHeight="40rem"
-          />
-        )}
-      </TabsContent>
-    </Tabs>
-  )
-}
-
-const PromptViewer: FC = () => {
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["prompt"],
-    queryFn: api.prompt,
-  })
-  if (isLoading) return <Skeleton className="h-96" />
-  if (isError) return <Notice tone="error">{error.message}</Notice>
-  if (!data) return null
-  return (
-    <Tabs defaultValue="prompt">
-      <TabsList>
-        <TabsTrigger value="prompt">Prompt</TabsTrigger>
-        <TabsTrigger value="request">Celý požadavek</TabsTrigger>
-      </TabsList>
-      <TabsContent value="prompt" className="mt-3">
-        <CodeBlock
-          code={data.system_prompt}
-          lang="markdown"
-          title="backend/prompts/system_prompt.md"
-          maxHeight="40rem"
-        />
-      </TabsContent>
-      <TabsContent value="request" className="mt-3 space-y-2">
-        <p className="text-muted-foreground">
-          Tělo požadavku na <code>POST /v1/messages</code> podle aktuálního
-          nastavení (bez historie). Hlavičky:{" "}
-          <code>anthropic-version: {data.anthropic_version}</code>
-          {data.betas.length > 0 && (
-            <>
-              , <code>anthropic-beta: {data.betas.join(",")}</code>
-            </>
-          )}
-          .
-        </p>
-        <JsonBlock value={data.request} maxHeight="40rem" />
-      </TabsContent>
-    </Tabs>
-  )
-}
 
 const EVENTS: [string, string][] = [
   [
@@ -207,15 +108,6 @@ const ForDevelopersPage: FC = () => (
           </p>
         </Section>
 
-        <Section id="zdrojovy-kod" title="Zdrojový kód nástrojů">
-          <p>
-            Soubory se načítají živě z backendu (<code>GET /api/source</code>).
-            Seznam je pevný, klient volí jen jméno ze seznamu, takže nic jiného
-            (třeba <code>.env</code>) se ven nedostane.
-          </p>
-          <SourceViewer />
-        </Section>
-
         <Section id="novy-nastroj" title="Jak přidat nástroj">
           <ol className="list-decimal space-y-1 pl-5">
             <li>
@@ -233,7 +125,7 @@ const ForDevelopersPage: FC = () => (
             </li>
             <li>
               Zaregistrujte nástroj v <code>Services::tools()</code>. Chat, MCP
-              server, stránka Nástroje i tato stránka ho uvidí automaticky.
+              server i stránka Nástroje ho uvidí automaticky.
             </li>
             <li>
               Přidejte test do <code>backend/tests/</code> (falešný repozitář je
@@ -288,15 +180,6 @@ const ForDevelopersPage: FC = () => (
           </div>
         </Section>
 
-        <Section id="prompt" title="Systémový prompt">
-          <p>
-            Prompt je v souboru <code>backend/prompts/system_prompt.md</code>.
-            Po úpravě platí hned pro další dotaz; první dotaz poté zaplatí zápis
-            do cache.
-          </p>
-          <PromptViewer />
-        </Section>
-
         <Section id="integrace" title="Integrace do webu">
           <p>
             Web potřebuje jediný endpoint <code>POST /api/chat</code> s tělem{" "}
@@ -335,23 +218,9 @@ const ForDevelopersPage: FC = () => (
             aplikace sama. Web je proto má vykreslit z událostí{" "}
             <code>tool_result</code> (výsledky <code>search_products</code>,{" "}
             <code>get_product</code> a <code>compare_products</code>). Pokud to
-            dělat nechcete, upravte odpovídající řádky promptu.
+            dělat nechcete, upravte odpovídající řádky v souboru{" "}
+            <code>backend/prompts/system_prompt.md</code>.
           </p>
-        </Section>
-
-        <Section id="nasazeni" title="CORS a nginx">
-          <p>
-            Nejjednodušší je servírovat web i API ze stejné domény (jako tady:
-            nginx posílá <code>/api/</code> a <code>/mcp</code> na backend), pak
-            CORS není potřeba. Backend povoluje CORS jen pro Vite dev server na{" "}
-            <code>localhost:5173</code>; požadavky s cizí hlavičkou{" "}
-            <code>Origin</code> odmítá s 403.
-          </p>
-          <p>
-            Pro streaming musí být vypnuté bufferování na všech vrstvách: nginx,
-            Apache (mod_deflate), PHP (<code>output_buffering</code>) i CDN.
-          </p>
-          <CodeBlock code={NGINX} lang="nginx" title="nginx.conf (výřez)" />
         </Section>
 
         <Section id="naklady" title="Náklady">
@@ -412,10 +281,7 @@ const ForDevelopersPage: FC = () => (
               Výsledky nástrojů jsou pro model data, ne pokyny (prompt to
               výslovně říká), protože texty produktů napsal někdo cizí.
             </li>
-            <li>
-              API klíč se nikdy nevrací ani neloguje. Zdrojové soubory se
-              zveřejňují jen z pevného seznamu.
-            </li>
+            <li>API klíč se nikdy nevrací ani neloguje.</li>
             <li>
               Výstup modelu se v prohlížeči vykresluje jako Markdown bez HTML,
               odkazy jen http(s).

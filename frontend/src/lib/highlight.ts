@@ -1,7 +1,6 @@
 import type { HighlighterCore } from "shiki/core"
 
-export type CodeLanguage =
-  "php" | "json" | "bash" | "typescript" | "markdown" | "nginx" | "text"
+export type CodeLanguage = "php" | "json" | "bash" | "typescript" | "text"
 
 let highlighter: Promise<HighlighterCore> | null = null
 
@@ -20,8 +19,6 @@ const loadHighlighter = () => {
         import("shiki/langs/json.mjs"),
         import("shiki/langs/bash.mjs"),
         import("shiki/langs/typescript.mjs"),
-        import("shiki/langs/markdown.mjs"),
-        import("shiki/langs/nginx.mjs"),
       ],
       engine: createJavaScriptRegexEngine(),
     })

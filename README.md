@@ -1,6 +1,6 @@
 # Gloffer AI chatbot
 
-A customer chatbot and an MCP server on top of a read-only product catalog (about 2.2 million products scraped from Heureka). Claude calls five catalog tools (categories, filters, search, product detail, comparison), and a demo and debug web UI shows what happens on each step: tool calls, tokens, cost, conversation history, settings and the tool source code.
+A customer chatbot and an MCP server on top of a read-only product catalog (about 2.2 million products scraped from Heureka). Claude calls five catalog tools (categories, filters, search, product detail, comparison), and a demo and debug web UI shows what happens on each step: tool calls, tokens, cost, conversation history and settings.
 
 How the chat, the tools and the MCP server work: [docs/architecture.md](docs/architecture.md).
 
@@ -94,7 +94,7 @@ The MCP endpoint is `http://localhost:8080/mcp` (Streamable HTTP, JSON responses
 claude mcp add --transport http gloffer http://localhost:8080/mcp --header "Authorization: Bearer <APP_PASSWORD>"
 ```
 
-The **Pro AI agenty** page (`/pro-agenty`) describes the setup for Claude Code, Claude Desktop and the Claude API MCP connector, lists the live tools and lets you try a call.
+The **Pro AI agenty** page (`/pro-agenty`) describes the setup for Claude Code, Claude Desktop, the Claude API MCP connector, Google Antigravity and the OpenAI API, and lets you try a call.
 
 ## Troubleshooting
 

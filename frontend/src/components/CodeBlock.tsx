@@ -9,7 +9,6 @@ type Props = {
   title?: string
   className?: string
   maxHeight?: string
-  wrap?: boolean
 }
 
 export const CodeBlock: FC<Props> = ({
@@ -18,7 +17,6 @@ export const CodeBlock: FC<Props> = ({
   title,
   className,
   maxHeight = "32rem",
-  wrap = lang === "markdown",
 }) => {
   const [html, setHtml] = useState<string | null>(null)
 
@@ -58,24 +56,13 @@ export const CodeBlock: FC<Props> = ({
       )}
       <div className="overflow-auto" style={{ maxHeight }}>
         {html ? (
-          // Shiki escapes the source; the HTML only carries its own spans.
           <div
-            className={cn(
-              "shiki-block [&_pre]:bg-transparent! [&_pre]:p-3 [&_pre]:leading-relaxed",
-              wrap ? "[&_pre]:whitespace-pre-wrap" : "[&_pre]:min-w-fit"
-            )}
+            className="shiki-block [&_pre]:min-w-fit [&_pre]:bg-transparent! [&_pre]:p-3 [&_pre]:leading-relaxed"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: shiki output is escaped
             dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
-          <pre
-            className={cn(
-              "p-3 leading-relaxed",
-              wrap ? "whitespace-pre-wrap" : "whitespace-pre"
-            )}
-          >
-            {code}
-          </pre>
+          <pre className="p-3 leading-relaxed whitespace-pre">{code}</pre>
         )}
       </div>
     </div>
