@@ -26,6 +26,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs.tsx"
 import { Textarea } from "@/components/ui/textarea.tsx"
+import { AntigravitySteps } from "@/components/agents/AntigravitySteps.tsx"
 import { ClaudeDesktopSteps } from "@/components/agents/ClaudeDesktopSteps.tsx"
 import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
 import { CopyButton } from "@/components/CopyButton.tsx"
@@ -92,7 +93,6 @@ claude mcp list`,
     }
   }
 }`,
-  antigravityCli: `agy mcp add --type http -H "Authorization: Bearer HESLO" gloffer ${endpoint}`,
   openAi: `curl https://api.openai.com/v1/responses \\
   -H "Authorization: Bearer $OPENAI_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -167,19 +167,8 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
         <CodeBlock code={s.apiJson} lang="json" title="request.json" />
         <CodeBlock code={s.curl} lang="bash" />
       </TabsContent>
-      <TabsContent value="antigravity" className="mt-3 space-y-2">
-        <p className="text-sm text-muted-foreground">
-          V panelu agenta otevřete nabídku „…“ → MCP Servers → Manage MCP
-          Servers → View raw config a přidejte server. Konfigurace je v souboru{" "}
-          <code>~/.gemini/config/mcp_config.json</code>, pro jeden projekt v{" "}
-          <code>.agents/mcp_config.json</code>. Soubor s heslem neukládejte do
-          gitu.
-        </p>
-        <CodeBlock code={s.antigravity} lang="json" title="mcp_config.json" />
-        <p className="text-sm text-muted-foreground">
-          Nebo příkazem v Antigravity CLI:
-        </p>
-        <CodeBlock code={s.antigravityCli} lang="bash" />
+      <TabsContent value="antigravity" className="mt-3">
+        <AntigravitySteps config={s.antigravity} />
       </TabsContent>
       <TabsContent value="chatgpt" className="mt-3 space-y-2">
         <Notice>
