@@ -96,7 +96,11 @@ final class OAuthTest extends TestCase
         $wrongPw = $api->handle(new Request('POST', '/oauth/authorize', [], ['Content-Type' => 'application/x-www-form-urlencoded'], http_build_query($baseForm + ['password' => 'spatne'])));
         self::assertSame(401, $wrongPw->status);
 
-        $okAuth = $api->handle(new Request('POST', '/oauth/authorize', [], ['Content-Type' => 'application/x-www-form-urlencoded'], http_build_query($baseForm + ['password' => 'tajne-heslo'])));
+        $okAuth = $api->handle(new Request('POST', '/oauth/authorize', [], [
+            'Content-Type' => 'application/x-www-form-urlencoded',
+            'Origin' => 'https://tunnel.example',
+            'Host' => 'localhost:8080',
+        ], http_build_query($baseForm + ['password' => 'tajne-heslo'])));
         self::assertSame(302, $okAuth->status);
         $location = $okAuth->headers['Location'];
         parse_str((string) parse_url($location, PHP_URL_QUERY), $cbQuery);

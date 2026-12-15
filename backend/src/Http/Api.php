@@ -31,7 +31,7 @@ final class Api
     public function handle(Request $request): Response
     {
         $origin = $request->header('origin');
-        if ($origin !== null && !$this->originAllowed($origin, $request->header('host'))) {
+        if ($origin !== null && strncmp($request->path, '/oauth/', 7) !== 0 && !$this->originAllowed($origin, $request->header('x-forwarded-host') ?? $request->header('host'))) {
             return Response::error(403, 'Origin není povolen.');
         }
         $cors = $origin !== null && in_array($origin, self::DEV_ORIGINS, true)

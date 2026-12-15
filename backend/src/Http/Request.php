@@ -81,7 +81,7 @@ final class Request
     public function originUrl(): string
     {
         $scheme = $this->isHttps() ? 'https' : 'http';
-        $host = $this->header('host') ?? 'localhost';
+        $host = $this->header('x-forwarded-host') ?? $this->header('host') ?? 'localhost';
         return $scheme . '://' . $host;
     }
 
