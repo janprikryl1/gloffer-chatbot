@@ -26,7 +26,6 @@ final class SettingsStore
             }
             $stored[$row['key']] = json_decode($row['value'], true);
         }
-        // A value that no longer validates (e.g. a range was narrowed) falls back to the default.
         foreach ($stored as $key => $value) {
             $settings->apply([$key => $value]);
         }

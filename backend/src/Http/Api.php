@@ -15,7 +15,6 @@ use Comparyo\AiChat\Store\Settings;
 final class Api
 {
     private const MAX_MESSAGE_LENGTH = 2000;
-    /** Vite dev server; in production the frontend is served from the same origin by nginx. */
     private const DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
     private Services $s;
@@ -68,7 +67,6 @@ final class Api
         return in_array($request->path, ['/api/health', '/api/auth', '/api/login', '/api/logout'], true);
     }
 
-    /** DNS rebinding protection required by the MCP transport; applied to the whole API. */
     private function originAllowed(string $origin, ?string $host): bool
     {
         $originHost = parse_url($origin, PHP_URL_HOST);
@@ -287,7 +285,6 @@ final class Api
         $conversationId = is_string($input['conversation_id'] ?? null) ? $input['conversation_id'] : null;
 
         @set_time_limit(300);
-        // The answer is stored even when the visitor closes the tab mid-stream.
         ignore_user_abort(true);
         $sink = ($this->sinkFactory)();
         $settings = $this->s->settings->load();

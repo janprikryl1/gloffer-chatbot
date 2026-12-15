@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Claude;
 
-/**
- * Raw HTTP instead of anthropic-ai/sdk: every SDK release requires PHP >= 8.1,
- * the target hosting runs PHP 8.0.
- */
 final class CurlClaudeClient implements ClaudeClient
 {
     public const BASE_URL = 'https://api.anthropic.com/v1';
@@ -43,7 +39,6 @@ final class CurlClaudeClient implements ClaudeClient
                 }, $retryAfter);
                 return;
             } catch (ClaudeApiException $e) {
-                // A retry after the first streamed event would duplicate text already shown to the user.
                 if ($emitted || !$e->isRetryable() || $attempt >= $this->maxRetries) {
                     throw $e;
                 }
@@ -150,7 +145,6 @@ final class CurlClaudeClient implements ClaudeClient
                     try {
                         $parser->feed($chunk);
                     } catch (\Throwable $e) {
-                        // Returning a short count makes cURL abort the transfer with CURLE_WRITE_ERROR.
                         $callbackError = $e;
                         return 0;
                     }

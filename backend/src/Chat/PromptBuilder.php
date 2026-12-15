@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Chat;
 
-/**
- * The static prompt carries cache_control; the date goes into a separate block
- * after the breakpoint so it never invalidates the cached prefix.
- */
 final class PromptBuilder
 {
     private string $promptFile;

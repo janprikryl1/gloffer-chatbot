@@ -6,7 +6,6 @@ namespace Comparyo\AiChat\Store;
 
 use PDO;
 
-/** The application's own data. Never the `bakalarka` catalog, which is read-only. */
 final class Database
 {
     public static function open(string $path): PDO

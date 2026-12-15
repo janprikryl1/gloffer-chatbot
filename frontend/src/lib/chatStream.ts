@@ -32,7 +32,6 @@ export type ChatEvent =
   | { event: "done"; data: DoneEvent }
   | { event: "error"; data: { code: string; message: string } }
 
-/** Reads the SSE answer of POST /api/chat; EventSource cannot send a POST body. */
 export async function streamChat(
   message: string,
   conversationId: string | null,
@@ -55,9 +54,7 @@ export async function streamChat(
     try {
       const body = (await response.json()) as { error?: string }
       if (body.error) text = body.error
-    } catch {
-      // The body is not JSON; keep the generic message.
-    }
+    } catch {}
     onEvent({ event: "error", data: { code: "http_error", message: text } })
     return
   }

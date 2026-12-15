@@ -27,7 +27,6 @@ export const formatRelative = (iso: string) =>
 export const formatPercent = (value: number) =>
   `${(value * 100).toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} %`
 
-/** Only http(s) links reach the DOM; model output must not inject javascript: URLs. */
 export const safeUrl = (url: string | null | undefined): string | null => {
   if (!url) return null
   try {

@@ -13,7 +13,6 @@ const components: Components = {
       </a>
     )
   },
-  // Images from model output would load third-party URLs; show them as links instead.
   img: ({ src, alt }) => {
     const url = safeUrl(typeof src === "string" ? src : null)
     return url ? (

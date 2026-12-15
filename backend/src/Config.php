@@ -21,7 +21,6 @@ final class Config
         $this->dataDir = rtrim($dataDir, '/\\');
     }
 
-    /** Real environment variables (Docker env_file) win over the .env file used in local development. */
     public static function load(string $envFile, string $backendDir): self
     {
         $file = is_readable($envFile) ? self::parse((string) file_get_contents($envFile)) : [];
@@ -30,7 +29,6 @@ final class Config
             $env = getenv($key);
             $values[$key] = $env !== false && $env !== '' ? $env : ($file[$key] ?? '');
         }
-        // Only the container sets APP_DATA_DIR; guessing "/data" would hit an unrelated C:\data on Windows.
         $dataDir = getenv('APP_DATA_DIR') ?: dirname($backendDir) . '/data';
         return new self($values, $backendDir, $dataDir);
     }

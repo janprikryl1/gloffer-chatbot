@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Debug;
 
-/**
- * Source files shown on the developer page. A fixed whitelist only: the client
- * picks a file by its listed name, never sends a path, so nothing outside the
- * list (.env above all) can ever be read.
- */
 final class SourceBrowser
 {
     private const FIXED = [

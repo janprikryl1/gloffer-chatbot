@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils.ts"
 const SIDEBAR_COLLAPSED_KEY = "sidebarCollapsed"
 
 export const AppLayout: FC = () => {
-  // The layout owns the state because the main column's padding follows it.
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true"
   )

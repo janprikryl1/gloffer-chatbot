@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Claude;
 
-/**
- * Folds stream events into the final message. With eager input streaming the
- * API does not validate tool input, so a block whose JSON does not decode gets
- * `input_error` instead of running with a truncated input.
- */
 final class MessageAccumulator
 {
     /** @var array<string, mixed>|null */

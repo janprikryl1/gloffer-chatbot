@@ -9,12 +9,6 @@ use Comparyo\AiChat\Claude\MessageAccumulator;
 use Comparyo\AiChat\Store\Settings;
 use Comparyo\AiChat\Tools\ToolRegistry;
 
-/**
- * One answer: streams the reply to the sink and runs the tool loop. While the
- * model stops with `tool_use`, the requested tools run here and all their
- * results go back in one user message. After the round limit the next request
- * forbids tools (tool_choice none), so the model answers with what it has.
- */
 final class ChatService
 {
     public const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
@@ -32,12 +26,7 @@ final class ChatService
         $this->prompts = $prompts;
     }
 
-    /**
-     * The request exactly as the chat sends it, without messages. Shared with the
-     * model test and the prompt preview so all three stay identical.
-     *
-     * @return array{body: array<string, mixed>, betas: list<string>}
-     */
+    /** @return array{body: array<string, mixed>, betas: list<string>} */
     public function baseRequest(Settings $settings, ?\DateTimeInterface $now = null): array
     {
         $body = [
@@ -91,12 +80,10 @@ final class ChatService
                 $this->appendText($result, $sink, ($result->text === '' ? '' : "\n\n") . self::REFUSAL_TEXT);
                 break;
             }
-            // With max_tokens the last tool input may be cut off; tools run only after a clean tool_use stop.
             if ($result->stopReason !== 'tool_use' || $result->toolRounds >= $settings->maxToolRounds) {
                 break;
             }
 
-            // Text written before a tool call is the model thinking aloud ("only 15 here…"); the customer gets only the final answer.
             if ($roundText !== '') {
                 $result->text = $textBeforeRound;
                 $result->thinking .= "\n[Mezitext před voláním nástroje] " . trim($roundText) . "\n";
@@ -192,11 +179,6 @@ final class ChatService
     }
 
     /**
-     * Response blocks -> request blocks for the next round of the same answer.
-     * Thinking and fallback blocks go back unchanged. After a mid-output
-     * fallback, thinking and tool_use blocks before the last fallback block are
-     * dropped, as the API requires, while the fallback block stays in place.
-     *
      * @param list<array<string, mixed>> $content
      * @return list<array<string, mixed>>
      */
@@ -266,8 +248,6 @@ final class ChatService
     }
 
     /**
-     * A failed answer leaves two user messages in a row; roles must alternate.
-     *
      * @param list<array{role: string, content: string}> $messages
      * @return list<array{role: string, content: string}>
      */
@@ -286,9 +266,6 @@ final class ChatService
     }
 
     /**
-     * Second cache breakpoint on the newest block, so each round of the tool
-     * loop reads the previous rounds from cache.
-     *
      * @param list<array<string, mixed>> $messages
      * @return list<array<string, mixed>>
      */

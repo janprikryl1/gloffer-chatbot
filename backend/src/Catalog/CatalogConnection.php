@@ -7,12 +7,6 @@ namespace Comparyo\AiChat\Catalog;
 use PDO;
 use PDOException;
 
-/**
- * The `bakalarka` database belongs to other students and shares its server
- * with other databases, while the DB user from .env has full privileges.
- * Hence: read-only session, a 5 s cap on every statement and a guard that
- * refuses anything but SELECT before it reaches the server.
- */
 final class CatalogConnection
 {
     public const MAX_EXECUTION_MS = 5000;

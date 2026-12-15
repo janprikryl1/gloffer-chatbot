@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Catalog;
 
-/**
- * Read access to the product catalog. Every method returns explicit fields
- * only; prices are not in the catalog yet (ProductOffer is almost empty), so
- * offers will be added here once the data exists.
- *
- * @throws CatalogException from every method
- */
+/** @throws CatalogException from every method */
 interface CatalogRepository
 {
     /** @return list<array{id: int, path: string}> */

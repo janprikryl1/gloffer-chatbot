@@ -7,13 +7,6 @@ namespace Comparyo\AiChat\Mcp;
 use Comparyo\AiChat\Store\McpLogStore;
 use Comparyo\AiChat\Tools\ToolRegistry;
 
-/**
- * MCP over Streamable HTTP, stateless, JSON responses only. Dual-era: requests
- * carrying `_meta` protocol version are served per revision 2026-07-28
- * (header validation, server/discover); an `initialize` request selects the
- * handshake-based revisions 2025-03-26 to 2025-11-25. No session ids are minted.
- * Only runs tools over the catalog, never calls the Claude API.
- */
 final class McpServer
 {
     public const MODERN_VERSION = '2026-07-28';

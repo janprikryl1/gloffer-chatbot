@@ -1,6 +1,5 @@
 FROM php:8.0-apache
 
-# curl, mbstring and pdo_sqlite are compiled into the official image; pdo_mysql is not.
 RUN docker-php-ext-install pdo_mysql \
     && a2enmod rewrite headers \
     && a2dismod -f deflate \

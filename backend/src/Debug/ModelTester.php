@@ -10,7 +10,6 @@ use Comparyo\AiChat\Claude\ClaudeClient;
 use Comparyo\AiChat\Claude\MessageAccumulator;
 use Comparyo\AiChat\Store\Settings;
 
-/** One tiny request with the chat's own parameters (tools, thinking, effort, fallback), so a model is known to work before it is saved. */
 final class ModelTester
 {
     private ClaudeClient $client;

@@ -7,10 +7,6 @@ namespace Comparyo\AiChat\Http;
 use Comparyo\AiChat\Store\Database;
 use PDO;
 
-/**
- * One shared password (APP_PASSWORD) for the whole app. The browser gets a signed cookie,
- * MCP clients send the password as a Bearer token. An empty password turns protection off.
- */
 final class Auth
 {
     public const COOKIE = 'gloffer_session';
@@ -76,7 +72,6 @@ final class Auth
         return self::cookieHeader('', 1, $request->isHttps());
     }
 
-    /** Comparing digests keeps the time independent of the password length as well. */
     private function passwordMatches(string $candidate): bool
     {
         return hash_equals(hash('sha256', $this->password), hash('sha256', $candidate));
@@ -91,7 +86,6 @@ final class Auth
         return hash_equals($this->sign($parts[0]), $parts[1]);
     }
 
-    /** The key mixes in the password, so changing APP_PASSWORD signs everyone out. */
     private function sign(string $payload): string
     {
         return hash_hmac('sha256', $payload, $this->secret() . "\0" . $this->password);

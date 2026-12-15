@@ -131,7 +131,6 @@ export const ChatPanel: FC<Props> = ({
   const scrollRef = useRef<HTMLDivElement>(null)
   const lastMessage = messages.at(-1)
 
-  // Follow the stream only while the reader is already at the bottom.
   useEffect(() => {
     const el = scrollRef.current
     if (!el || !lastMessage) return

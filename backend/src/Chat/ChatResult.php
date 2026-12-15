@@ -26,7 +26,6 @@ final class ChatResult
     /** @param array<string, mixed> $usage */
     public function addUsage(array $usage): void
     {
-        // usage.iterations lists every attempt of a server-side fallback; top-level usage only the serving one.
         $parts = isset($usage['iterations']) && is_array($usage['iterations']) && $usage['iterations'] !== [] ? $usage['iterations'] : [$usage];
         foreach ($parts as $part) {
             $this->inputTokens += (int) ($part['input_tokens'] ?? 0);

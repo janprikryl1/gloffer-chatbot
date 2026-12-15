@@ -28,11 +28,9 @@ export class ApiError extends Error {
 
 export const AUTH_REQUIRED_EVENT = "gloffer:auth-required"
 
-/** Any 401 sends the app back to the login screen (the session expired or the password changed). */
 export const notifyAuthRequired = () =>
   window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT))
 
-/** Drops cached data from the previous session but keeps the auth query observed by AuthGate. */
 export const setAuthenticated = (
   queryClient: QueryClient,
   authenticated: boolean

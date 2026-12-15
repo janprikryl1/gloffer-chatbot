@@ -53,11 +53,11 @@ export const TOOL_RESULT_EXAMPLE = `{
 
 export const TOOL_INTERFACE = `interface ChatTool
 {
-    public function name(): string;          // snake_case, unikátní
-    public function description(): string;   // instrukce pro model, česky
-    public function inputSchema(): array;    // JSON Schema vstupu
-    public function statusLabel(): string;   // text do UI během běhu
-    public function execute(array $input): array; // vstup je už zvalidovaný
+    public function name(): string;
+    public function description(): string;
+    public function inputSchema(): array;
+    public function statusLabel(): string;
+    public function execute(array $input): array;
 }`
 
 export const NEW_TOOL_EXAMPLE = `final class ListBrands extends AbstractTool
@@ -93,7 +93,6 @@ export const NEW_TOOL_EXAMPLE = `final class ListBrands extends AbstractTool
     public function execute(array $input): array
     {
         $category = $this->resolveCategory($input['category']);
-        // dotaz přes CatalogService / repozitář, vždy s filtrem na kategorii
         return ['category' => $category['path'], 'brands' => []];
     }
 }`
@@ -105,7 +104,7 @@ return [
     new SearchProducts($catalog),
     new GetProduct($catalog),
     new CompareProducts($catalog),
-    new ListBrands($catalog), // nový nástroj: chat i MCP ho uvidí hned
+    new ListBrands($catalog),
 ];`
 
 export const STREAM_READER = `type ChatEvent =
@@ -157,15 +156,14 @@ export async function askAssistant(
   }
 }
 
-// použití
 let conversationId: string | null = null
 let answer = ""
 await askAssistant("Hledám zatemňovací závěsy", conversationId, (e) => {
   if (e.event === "conversation") conversationId = e.data.id
-  if (e.event === "delta") answer += e.data.text        // vykreslit průběžně
-  if (e.event === "replace") answer = e.data.text       // model stáhl mezitext před nástrojem
-  if (e.event === "tool") showStatus(e.data.label)      // "Hledám produkty…"
-  if (e.event === "error") showError(e.data.message)    // text je pro zákazníka
+  if (e.event === "delta") answer += e.data.text
+  if (e.event === "replace") answer = e.data.text
+  if (e.event === "tool") showStatus(e.data.label)
+  if (e.event === "error") showError(e.data.message)
 })`
 
 export const SSE_WIRE = `event: conversation
@@ -187,15 +185,15 @@ export const NGINX = `location /api/chat {
     proxy_pass http://backend:80;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
-    proxy_buffering off;          # jinak přijde odpověď najednou
+    proxy_buffering off;
     proxy_cache off;
     gzip off;
-    proxy_read_timeout 300s;      # odpověď s nástroji trvá desítky sekund
+    proxy_read_timeout 300s;
 }
 
 location /mcp {
     proxy_pass http://backend:80;
-    proxy_set_header Host $host;  # kontrola Origin porovnává s Host
+    proxy_set_header Host $host;
 }`
 
 export const BAD_GOOD = [

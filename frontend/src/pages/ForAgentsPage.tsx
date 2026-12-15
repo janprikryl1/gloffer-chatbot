@@ -53,7 +53,6 @@ const connectSnippets = (endpoint: string) => ({
   claudeCode: `claude mcp add --transport http gloffer ${endpoint} \\
   --header "Authorization: Bearer HESLO"
 
-# ověření
 claude mcp list`,
   claudeDesktop: `{
   "mcpServers": {
@@ -73,7 +72,7 @@ claude mcp list`,
   "mcp_servers": [
     {
       "type": "url",
-      "url": "${endpoint.startsWith("https://") ? endpoint : "https://VEREJNA-ADRESA.example/mcp"}",
+      "url": "${endpoint}",
       "name": "gloffer",
       "authorization_token": "HESLO"
     }
@@ -146,6 +145,13 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
           <code>mcp_servers</code> (kde server je) a <code>mcp_toolset</code> v{" "}
           <code>tools</code> (že jeho nástroje smí model použít).
         </p>
+        {!endpoint.startsWith("https://") && (
+          <Notice tone="info">
+            Stránka teď neběží na HTTPS, takže se konektor na adresu{" "}
+            <code>{endpoint}</code> nepřipojí. Otevřete aplikaci na veřejné
+            HTTPS adrese a ukázka se doplní sama.
+          </Notice>
+        )}
         <CodeBlock code={s.apiJson} lang="json" title="request.json" />
         <CodeBlock code={s.curl} lang="bash" />
       </TabsContent>

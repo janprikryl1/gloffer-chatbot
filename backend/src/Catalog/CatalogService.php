@@ -9,7 +9,6 @@ use Comparyo\AiChat\Store\CacheStore;
 final class CatalogService
 {
     private const DAY = 86400;
-    /** Above this many distinct values (authors, ISBNs) the per-value product counts would cost too much. */
     private const MAX_VALUES_FOR_COUNTS = 300;
     private const MAX_FILTER_PROPERTIES = 40;
     private const VALUES_PER_PROPERTY = 20;

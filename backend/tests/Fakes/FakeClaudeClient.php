@@ -7,7 +7,6 @@ namespace Comparyo\AiChat\Tests\Fakes;
 use Comparyo\AiChat\Claude\ClaudeApiException;
 use Comparyo\AiChat\Claude\ClaudeClient;
 
-/** Replays scripted responses as stream events and records every request. */
 final class FakeClaudeClient implements ClaudeClient
 {
     /** @var list<list<array<string, mixed>>|ClaudeApiException> */
@@ -37,10 +36,6 @@ final class FakeClaudeClient implements ClaudeClient
     }
 
     /**
-     * Builds the stream events of one response. Blocks use a compact form:
-     * ['text' => '...'], ['thinking' => '...'], ['tool' => name, 'id' => ..., 'input' => array|raw string],
-     * ['fallback' => ['from' => model, 'to' => model]].
-     *
      * @param list<array<string, mixed>> $blocks
      * @param array<string, mixed>|null $stopDetails
      * @return list<array<string, mixed>>

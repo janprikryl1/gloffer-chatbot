@@ -139,11 +139,6 @@
         @apply bg-background text-foreground;
     }
 
-    /**
-    * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-    * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-    */
-
     html {
         font-size: var(--font-size);
     }
@@ -190,7 +185,6 @@
         line-height: 1.5;
     }
 }
-/* Shiki renders both themes into CSS variables (defaultColor: false); the page theme picks one. */
 .shiki-block span {
     color: var(--shiki-light);
 }

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-// Production runs without composer (PHP 8.0 hosting), so the classes load through this autoloader.
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Comparyo\\AiChat\\';
     if (strncmp($class, $prefix, strlen($prefix)) !== 0) {

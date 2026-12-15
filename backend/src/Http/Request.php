@@ -37,7 +37,6 @@ final class Request
                 $headers[strtolower(str_replace('_', '-', substr($key, 5)))] = (string) $value;
             }
         }
-        // mod_php keeps the Authorization header out of $_SERVER unless it is Basic auth.
         if (!isset($headers['authorization']) && function_exists('getallheaders')) {
             foreach (getallheaders() as $name => $value) {
                 if (strcasecmp((string) $name, 'Authorization') === 0) {
@@ -69,7 +68,6 @@ final class Request
         return null;
     }
 
-    /** The backend is reachable only through nginx, which sets X-Real-IP from the TCP peer. */
     public function clientIp(): string
     {
         return $this->header('x-real-ip') ?? $this->remoteAddr;

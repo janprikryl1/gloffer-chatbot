@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Catalog;
 
-/** Category names are full paths ("A > B > C"); parents are derived from the prefix. */
 final class CategoryTree
 {
     public const SEPARATOR = ' > ';
@@ -124,7 +123,6 @@ final class CategoryTree
         ];
     }
 
-    /** Case- and accent-insensitive comparison key, like the catalog's utf8mb4_0900_ai_ci collation. */
     public static function key(string $text): string
     {
         static $map = [

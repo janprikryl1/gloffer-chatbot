@@ -11,7 +11,6 @@ final class Response
     public $data;
     /** @var array<string, string> */
     public array $headers;
-    /** True when the handler already wrote the body itself (SSE). */
     public bool $streamed = false;
 
     /**

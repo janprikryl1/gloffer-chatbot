@@ -4,18 +4,10 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Catalog;
 
-/**
- * Only SELECT statements; each was checked with EXPLAIN against the real
- * database (2.2 M products). Product is never scanned without a category or
- * primary key: search walks ProductCategory by CategoryId and joins Product
- * by PK, everything else goes by PK or a foreign key index.
- * Public SQL_* constants are checked by a test to start with SELECT.
- */
 final class PdoCatalogRepository implements CatalogRepository
 {
     public const SQL_CATEGORIES = 'SELECT Id, Name FROM Category ORDER BY Name';
 
-    // Index-only scan of idx_ProductCategory_Category (6.4 M entries, ~1.6 s); cached for a day by CatalogService.
     public const SQL_CATEGORY_COUNTS = 'SELECT CategoryId, COUNT(*) AS products FROM ProductCategory GROUP BY CategoryId';
 
     public const SQL_PROPERTIES = 'SELECT pr.Id, pr.Name, (SELECT COUNT(*) FROM PropertyValue pv WHERE pv.PropertyId = pr.Id) AS value_count
@@ -49,7 +41,6 @@ final class PdoCatalogRepository implements CatalogRepository
 
     private const CONDITION_NAME = " AND p.Name LIKE ? ESCAPE '!'";
 
-    // Per-product lookup through the ProductPropertyValue primary key, so filters never widen the scan.
     private const CONDITION_FILTER = ' AND EXISTS (SELECT 1 FROM ProductPropertyValue ppv
             JOIN PropertyValue pv ON pv.Id = ppv.PropertyValueId
             JOIN Property pr ON pr.Id = pv.PropertyId

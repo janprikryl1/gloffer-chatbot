@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Comparyo\AiChat\Tools;
 
-/**
- * Validates tool input against the small JSON Schema subset the tools use.
- * Tool input comes from the model and, through it, indirectly from the user,
- * so it is treated like any request parameter: unknown keys (e.g. a smuggled
- * "user_id") are rejected, types are strict, strings are trimmed and bounded.
- */
 final class InputValidator
 {
     /**

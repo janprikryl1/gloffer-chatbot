@@ -8,10 +8,6 @@ use Comparyo\AiChat\Claude\CurlClaudeClient;
 
 final class ModelCatalog
 {
-    /**
-     * USD per million tokens [input, output, cache read], Claude API list prices as of 2026-11.
-     * Cache writes are estimated at 1.25x input (5-minute cache). Used only for cost estimates.
-     */
     private const PRICES = [
         'claude-haiku-5-5' => [0.10, 0.50, 0.01],
         'claude-haiku-4-5' => [1.00, 5.00, 0.10],

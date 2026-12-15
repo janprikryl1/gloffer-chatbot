@@ -56,7 +56,6 @@ final class ToolRegistry
                 'name' => $tool->name(),
                 'description' => $tool->description(),
                 'input_schema' => self::schemaFor($tool),
-                // With eager streaming the API does not validate the input; InputValidator does.
                 'eager_input_streaming' => true,
             ];
         }
@@ -64,8 +63,6 @@ final class ToolRegistry
     }
 
     /**
-     * Never throws: failures become an error result the model can read and explain.
-     *
      * @param mixed $input
      * @return array{content: string, is_error: bool, result: array<string, mixed>, duration_ms: int}
      */

@@ -46,7 +46,6 @@ final class SseParser
         if ($line[0] === ':') {
             return;
         }
-        // `event:` lines are skipped: every data payload carries its own "type".
         if (strncmp($line, 'data:', 5) === 0) {
             $this->dataLines[] = ltrim(substr($line, 5), ' ');
         }

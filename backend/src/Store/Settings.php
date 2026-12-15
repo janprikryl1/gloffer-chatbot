@@ -7,7 +7,6 @@ namespace Comparyo\AiChat\Store;
 final class Settings
 {
     public const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
-    /** Models with server-side fallback on refusals; Haiku 5.5 has none. */
     public const FALLBACK_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2', 'claude-fable-5-1', 'claude-opus-5'];
 
     public string $model = 'claude-opus-5-5';

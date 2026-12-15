@@ -5,7 +5,6 @@ export type CodeLanguage =
 
 let highlighter: Promise<HighlighterCore> | null = null
 
-// Fine-grained imports keep the bundle to the handful of grammars this site shows.
 const loadHighlighter = () => {
   highlighter ??= Promise.all([
     import("shiki/core"),

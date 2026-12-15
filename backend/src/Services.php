@@ -100,11 +100,7 @@ final class Services
         return $services;
     }
 
-    /**
-     * New tools go to the end: the order is part of the cached prompt prefix.
-     *
-     * @return list<Tools\ChatTool>
-     */
+    /** @return list<Tools\ChatTool> */
     public static function tools(CatalogService $catalog): array
     {
         return [
