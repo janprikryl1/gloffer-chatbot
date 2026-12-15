@@ -51,7 +51,9 @@ final class Api
         }
         if (!self::isPublic($request) && !$this->s->auth->isAuthenticated($request)) {
             return $request->path === '/mcp'
-                ? new Response(401, ['error' => 'Chybí nebo nesedí heslo. Pošlete hlavičku Authorization: Bearer <heslo>.'], ['WWW-Authenticate' => 'Bearer realm="gloffer"'])
+                ? new Response(401, ['error' => 'Chybí nebo nesedí heslo. Pošlete hlavičku Authorization: Bearer <heslo>.'], [
+                    'WWW-Authenticate' => sprintf('Bearer realm="gloffer", resource_metadata="%s/.well-known/oauth-protected-resource"', $request->originUrl()),
+                ])
                 : Response::error(401, 'Nejste přihlášeni.', ['code' => 'unauthorized']);
         }
         try {
@@ -64,7 +66,19 @@ final class Api
 
     private static function isPublic(Request $request): bool
     {
-        return in_array($request->path, ['/api/health', '/api/auth', '/api/login', '/api/logout'], true);
+        return in_array($request->path, [
+            '/api/health',
+            '/api/auth',
+            '/api/login',
+            '/api/logout',
+            '/.well-known/oauth-protected-resource',
+            '/.well-known/oauth-protected-resource/mcp',
+            '/.well-known/oauth-authorization-server',
+            '/.well-known/openid-configuration',
+            '/oauth/register',
+            '/oauth/authorize',
+            '/oauth/token',
+        ], true);
     }
 
     private function originAllowed(string $origin, ?string $host): bool
@@ -109,6 +123,14 @@ final class Api
         $r->add('POST', '/mcp', fn (Request $q): Response => $this->mcp($q));
         $r->add('GET', '/mcp', fn (): Response => new Response(405, null, ['Allow' => 'POST']));
         $r->add('DELETE', '/mcp', fn (): Response => new Response(405, null, ['Allow' => 'POST']));
+        $r->add('GET', '/.well-known/oauth-protected-resource', fn (Request $q): Response => $this->s->oauth->protectedResourceMetadata($q));
+        $r->add('GET', '/.well-known/oauth-protected-resource/mcp', fn (Request $q): Response => $this->s->oauth->protectedResourceMetadata($q));
+        $r->add('GET', '/.well-known/oauth-authorization-server', fn (Request $q): Response => $this->s->oauth->authorizationServerMetadata($q));
+        $r->add('GET', '/.well-known/openid-configuration', fn (Request $q): Response => $this->s->oauth->authorizationServerMetadata($q));
+        $r->add('POST', '/oauth/register', fn (Request $q): Response => $this->s->oauth->register($q));
+        $r->add('GET', '/oauth/authorize', fn (Request $q): Response => $this->s->oauth->authorizeForm($q));
+        $r->add('POST', '/oauth/authorize', fn (Request $q): Response => $this->s->oauth->authorizeSubmit($q));
+        $r->add('POST', '/oauth/token', fn (Request $q): Response => $this->s->oauth->token($q));
         return $r;
     }
 

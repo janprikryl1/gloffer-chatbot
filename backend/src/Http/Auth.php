@@ -35,7 +35,8 @@ final class Auth
         }
         $authorization = $request->header('authorization') ?? '';
         if (stripos($authorization, 'Bearer ') === 0) {
-            return $this->passwordMatches(trim(substr($authorization, 7)));
+            $token = trim(substr($authorization, 7));
+            return $this->passwordMatches($token) || $this->validOAuthToken($token);
         }
         return $this->validToken($request->cookie(self::COOKIE) ?? '');
     }
@@ -75,6 +76,16 @@ final class Auth
     private function passwordMatches(string $candidate): bool
     {
         return hash_equals(hash('sha256', $this->password), hash('sha256', $candidate));
+    }
+
+    private function validOAuthToken(string $token): bool
+    {
+        if ($token === '') {
+            return false;
+        }
+        $stmt = $this->pdo->prepare('SELECT 1 FROM oauth_tokens WHERE token_hash = :h AND expires_at > :now');
+        $stmt->execute(['h' => hash('sha256', $token), 'now' => time()]);
+        return $stmt->fetchColumn() !== false;
     }
 
     private function validToken(string $token): bool

@@ -28,16 +28,12 @@ const WebStepList: FC<{ steps: WebStep[] }> = ({ steps }) => (
 
 export const ChatGptWebSteps: FC<{ endpoint: string }> = ({ endpoint }) => (
   <div className="space-y-4">
-    <Notice>
-      Vlastní MCP servery na webu <code>chatgpt.com</code> jsou dostupné pro
-      tarify <strong>ChatGPT Business, Enterprise a Edu</strong> (ve firemním
-      workspace musí mít uživatelé povolené vytváření pluginů s MCP). Webové
-      rozhraní podporuje jen <strong>OAuth</strong> nebo{" "}
-      <strong>přístup bez autentizace</strong> — statické heslo v hlavičce{" "}
-      <code>Authorization: Bearer</code> poslat neumí, takže tento server se bez
-      OAuth vrstvy přímo nepřipojí. Ochranu heslem kvůli tomu nevypínejte; pro
-      vlastní OAuth server nebo napojení přes API (záložka OpenAI API) je postup
-      níže.
+    <Notice tone="info">
+      Web <code>chatgpt.com</code> podporuje u vlastních MCP serverů přihlášení
+      přes <strong>OAuth</strong>. Tento server implementuje OAuth 2.0 s PKCE
+      a dynamickou registrací klienta — při propojení se otevře přihlašovací
+      stránka aplikace, kam zadáte heslo (<code>APP_PASSWORD</code>). Server
+      musí běžet na veřejné HTTPS adrese (např. přes Cloudflare Tunnel).
     </Notice>
     <HttpsRequirement endpoint={endpoint} />
     <WebStepList
@@ -46,38 +42,39 @@ export const ChatGptWebSteps: FC<{ endpoint: string }> = ({ endpoint }) => (
           title: "Otevřete sekci Plugins",
           body: (
             <>
-              Na webu <code>chatgpt.com</code> otevřete sekci{" "}
-              <strong>Plugins</strong> (nebo správu aplikací ve svém
-              workspace).
+              Na webu <code>chatgpt.com</code> otevřete v levém menu sekci{" "}
+              <strong>Plugins</strong> (případně v nastavení zapněte vývojářský
+              režim / vlastní konektory).
             </>
           ),
         },
         {
-          title: "Zvolte přidání vlastního MCP serveru",
+          title: "Přidejte vlastní MCP server",
           body: (
             <>
-              Klikněte na tlačítko <strong>+</strong> a vyberte{" "}
-              <strong>Add custom MCP server</strong>.
+              Vpravo nahoře klikněte na <strong>Add</strong> a zvolte přidání
+              vlastního MCP serveru.
             </>
           ),
         },
         {
-          title: "Zadejte název a URL serveru",
+          title: "Vyplňte název a URL serveru",
           body: (
             <>
-              Vyplňte název (například <code>gloffer</code>) a veřejnou HTTPS
-              adresu MCP endpointu: <code>{endpoint}</code>. Server musí být
-              dostupný přes HTTPS (podporuje SSE i Streamable HTTP).
+              Zadejte název (například <code>Gloffer</code>), nechte{" "}
+              <strong>Server URL</strong> a vložte veřejnou HTTPS adresu MCP
+              endpointu: <code>{endpoint}</code>.
             </>
           ),
         },
         {
-          title: "Nastavte autentizaci",
+          title: "Ponechte Authentication: OAuth",
           body: (
             <>
-              Vyberte <strong>OAuth</strong> (pro servery s OAuth přihlášením)
-              nebo <strong>No authentication</strong> (jen pokud máte vlastní
-              veřejný server bez hesla).
+              V poli <strong>Authentication</strong> vyberte{" "}
+              <strong>OAuth</strong>. ChatGPT si OAuth parametry načte
+              automaticky z <code>/.well-known/oauth-authorization-server</code>{" "}
+              a sám se zaregistruje (rozšířená nastavení není potřeba vyplňovat).
             </>
           ),
         },
@@ -85,18 +82,19 @@ export const ChatGptWebSteps: FC<{ endpoint: string }> = ({ endpoint }) => (
           title: "Potvrďte upozornění a vytvořte plugin",
           body: (
             <>
-              Potvrďte bezpečnostní upozornění (
-              <em>I understand and want to continue</em>) a klikněte na{" "}
-              <strong>Create as a plugin</strong>.
+              Zaškrtněte <em>I understand and want to continue</em> a klikněte
+              na <strong>Create as a plugin</strong>.
             </>
           ),
         },
         {
-          title: "Nainstalujte plugin a použijte ho v chatu",
+          title: "Přihlaste se heslem aplikace",
           body: (
             <>
-              Vytvořený plugin nainstalujte a povolte ve svém seznamu. Nástroje
-              pak můžete používat přímo v konverzacích.
+              ChatGPT vás přesměruje na stránku <code>/oauth/authorize</code>{" "}
+              tohoto serveru. Zadejte <code>APP_PASSWORD</code> a potvrďte{" "}
+              <strong>Povolit přístup</strong>. Po přesměrování zpět jsou
+              nástroje připravené k použití v chatu.
             </>
           ),
         },
@@ -163,77 +161,6 @@ export const ClaudeWebSteps: FC<{ endpoint: string }> = ({ endpoint }) => (
             <>
               V chatu klikněte na tlačítko <strong>+</strong> u pole pro zprávu a
               přepínačem konektor zapněte.
-            </>
-          ),
-        },
-      ]}
-    />
-  </div>
-)
-
-export const GeminiWebSteps: FC<{ endpoint: string }> = ({ endpoint }) => (
-  <div className="space-y-4">
-    <Notice>
-      Webové Gemini na <code>gemini.google.com</code> (i Gemini Enterprise)
-      vyžaduje veřejné <strong>HTTPS</strong> a transport{" "}
-      <strong>Streamable HTTP</strong> (starší SSE nepodporuje). Pro ověření
-      používá <strong>OAuth 2.0</strong> (v Enterprise případně Google Cloud
-      IAM) nebo přístup bez přihlášení — statické heslo v hlavičce{" "}
-      <code>Authorization: Bearer</code> v rozhraní zadat nejde, takže tento
-      server se bez OAuth vrstvy přímo nepřipojí.
-    </Notice>
-    <HttpsRequirement endpoint={endpoint} />
-    <WebStepList
-      steps={[
-        {
-          title: "Otevřete propojené aplikace",
-          body: (
-            <>
-              Na webu <code>gemini.google.com</code> otevřete{" "}
-              <strong>Settings</strong> a přejděte do sekce{" "}
-              <strong>Connected Services</strong> nebo{" "}
-              <strong>Custom apps</strong>.{" "}
-              <span className="text-foreground/80">
-                (V Gemini Enterprise se server přidává v Google Cloud Console →
-                Gemini Enterprise → Data stores → Create data store → Custom MCP
-                Server.)
-              </span>
-            </>
-          ),
-        },
-        {
-          title: "Přidejte vlastní aplikaci",
-          body: (
-            <>
-              Klikněte na <strong>Add a custom app</strong> (nebo{" "}
-              <strong>+ Custom</strong>).
-            </>
-          ),
-        },
-        {
-          title: "Vložte URL MCP serveru",
-          body: (
-            <>
-              Zadejte veřejnou HTTPS adresu MCP endpointu:{" "}
-              <code>{endpoint}</code>.
-            </>
-          ),
-        },
-        {
-          title: "Potvrďte bezpečnostní výzvu a OAuth",
-          body: (
-            <>
-              Potvrďte bezpečnostní upozornění a případně dokončete OAuth 2.0
-              přihlášení ke svému serveru.
-            </>
-          ),
-        },
-        {
-          title: "Použijte nástroje v chatu",
-          body: (
-            <>
-              V konverzaci se pak na katalog zeptejte přirozeně, případně
-              připojenou službu zmiňte pomocí <code>@</code>.
             </>
           ),
         },

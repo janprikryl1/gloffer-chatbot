@@ -12,6 +12,7 @@ final class Response
     /** @var array<string, string> */
     public array $headers;
     public bool $streamed = false;
+    public ?string $rawBody = null;
 
     /**
      * @param mixed $data JSON-serialisable; null for an empty body
@@ -22,6 +23,13 @@ final class Response
         $this->status = $status;
         $this->data = $data;
         $this->headers = $headers;
+    }
+
+    public static function html(string $html, int $status = 200, array $headers = []): self
+    {
+        $response = new self($status, null, $headers);
+        $response->rawBody = $html;
+        return $response;
     }
 
     /** @param mixed $data */
@@ -50,6 +58,12 @@ final class Response
         http_response_code($this->status);
         foreach ($this->headers as $name => $value) {
             header("$name: $value");
+        }
+        if ($this->rawBody !== null) {
+            header('Content-Type: text/html; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo $this->rawBody;
+            return;
         }
         if ($this->data === null) {
             return;

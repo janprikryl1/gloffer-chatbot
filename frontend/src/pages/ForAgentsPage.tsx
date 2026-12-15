@@ -31,7 +31,6 @@ import { ClaudeDesktopSteps } from "@/components/agents/ClaudeDesktopSteps.tsx"
 import {
   ChatGptWebSteps,
   ClaudeWebSteps,
-  GeminiWebSteps,
 } from "@/components/agents/WebClientSteps.tsx"
 import { CodeBlock, JsonBlock } from "@/components/CodeBlock.tsx"
 import { CopyButton } from "@/components/CopyButton.tsx"
@@ -147,7 +146,6 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
         <TabsTrigger value="claude-web">Claude (web)</TabsTrigger>
         <TabsTrigger value="api">Claude API (MCP konektor)</TabsTrigger>
         <TabsTrigger value="antigravity">Google Antigravity</TabsTrigger>
-        <TabsTrigger value="gemini-web">Gemini (web)</TabsTrigger>
         <TabsTrigger value="chatgpt-web">ChatGPT (web)</TabsTrigger>
         <TabsTrigger value="chatgpt">OpenAI API</TabsTrigger>
         <TabsTrigger value="curl">curl</TabsTrigger>
@@ -180,9 +178,6 @@ const ConnectTabs: FC<{ endpoint: string }> = ({ endpoint }) => {
       </TabsContent>
       <TabsContent value="antigravity" className="mt-3">
         <AntigravitySteps config={s.antigravity} />
-      </TabsContent>
-      <TabsContent value="gemini-web" className="mt-3">
-        <GeminiWebSteps endpoint={endpoint} />
       </TabsContent>
       <TabsContent value="chatgpt-web" className="mt-3">
         <ChatGptWebSteps endpoint={endpoint} />

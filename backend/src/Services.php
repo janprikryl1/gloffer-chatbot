@@ -43,6 +43,7 @@ final class Services
     public ?ModelCatalog $models;
     public McpServer $mcp;
     public Http\Auth $auth;
+    public Http\OAuthServer $oauth;
     public bool $apiKeyConfigured;
     /** @var callable(): void|null throws when the catalog database is unreachable */
     public $pingCatalog;
@@ -76,6 +77,7 @@ final class Services
     {
         $services = new self();
         $services->auth = new Http\Auth($appPassword, $sqlite);
+        $services->oauth = new Http\OAuthServer($sqlite, $services->auth);
         $services->settings = new SettingsStore($sqlite);
         $services->conversations = new ConversationStore($sqlite);
         $services->mcpLog = new McpLogStore($sqlite);

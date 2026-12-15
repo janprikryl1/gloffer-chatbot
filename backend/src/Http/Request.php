@@ -78,6 +78,13 @@ final class Request
         return strtolower($this->header('x-forwarded-proto') ?? '') === 'https';
     }
 
+    public function originUrl(): string
+    {
+        $scheme = $this->isHttps() ? 'https' : 'http';
+        $host = $this->header('host') ?? 'localhost';
+        return $scheme . '://' . $host;
+    }
+
     /** @return array<string, mixed>|null null when the body is not a JSON object */
     public function json(): ?array
     {

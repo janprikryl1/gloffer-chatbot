@@ -87,6 +87,31 @@ final class Database
                 source TEXT NOT NULL,
                 message TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS oauth_clients (
+                client_id TEXT PRIMARY KEY,
+                client_secret_hash TEXT,
+                client_name TEXT,
+                redirect_uris TEXT NOT NULL,
+                token_endpoint_auth_method TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS oauth_codes (
+                code_hash TEXT PRIMARY KEY,
+                client_id TEXT NOT NULL,
+                redirect_uri TEXT NOT NULL,
+                code_challenge TEXT NOT NULL,
+                scope TEXT NOT NULL,
+                expires_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS oauth_tokens (
+                token_hash TEXT PRIMARY KEY,
+                refresh_hash TEXT,
+                client_id TEXT NOT NULL,
+                scope TEXT NOT NULL,
+                expires_at INTEGER NOT NULL,
+                refresh_expires_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_oauth_tokens_refresh ON oauth_tokens (refresh_hash);
             SQL);
     }
 

@@ -106,7 +106,7 @@ It supports two generations of the protocol:
 
 Both generations call the same `ToolRegistry` as the chat. `tools/list` returns schemas annotated with `readOnlyHint`, `tools/call` returns text and `structuredContent`; tool errors are returned as `isError: true`. The `Origin` header is checked (foreign origin = `403`) because of DNS rebinding. Every call is written to `mcp_log` (History → MCP log). The daily chat limit does not apply to MCP.
 
-The ChatGPT app cannot connect: its custom MCP servers support only OAuth or no authentication, not a password in a header. OpenAI models can use the server through the Responses API.
+ChatGPT web (`chatgpt.com`) connects via the built-in OAuth 2.0 layer (RFC 9728 / RFC 8414 discovery, RFC 7591 Dynamic Client Registration, PKCE S256, and `APP_PASSWORD` verification on `/oauth/authorize`). OpenAI models can also use the server through the Responses API with a static Bearer token.
 
 ## Backend HTTP API
 
@@ -114,6 +114,7 @@ The ChatGPT app cannot connect: its custom MCP servers support only OAuth or no 
 | --- | --- |
 | `GET /api/health` | Public: only `{"ok": true}` for the healthcheck |
 | `GET /api/auth`, `POST /api/login`, `POST /api/logout` | Public: login state, password login, logout |
+| `GET /.well-known/oauth-*`, `POST /oauth/register`, `GET/POST /oauth/authorize`, `POST /oauth/token` | Public: OAuth 2.0 discovery, DCR, password-gated authorization, PKCE token exchange |
 | `GET /api/status` | State of the DB (ping), API key, PHP, counts, last error |
 | `GET`, `PUT /api/settings` | Settings with ranges and default values |
 | `POST /api/settings/test` | Short model test with unsaved settings (`save: true` saves only on success) |
